@@ -39,8 +39,8 @@ const X_MIN = centre(0)
 const X_MAX = centre(TABS.length - 1)
 
 // feel. springs are (stiffness, damping) on unit mass.
-const FOLLOW = [900, 46] as const   // lens x while the pointer is down: tight, no overshoot
-const SETTLE = [330, 23] as const   // lens x after release: one small overshoot
+const FOLLOW = [900, 52] as const   // lens x while the pointer is down: tight, barely any overshoot
+const SETTLE = [330, 26] as const   // lens x after release: a faint overshoot
 const LIFT = [520, 44] as const     // lift 0..1: quick, no bounce
 const JELLY = [620, 40] as const    // squash and stretch: follows the lift cleanly, a faint give when the lens stops
 // the lifted lens is a true pill of this size: it grows by the same margin on every side,
@@ -49,7 +49,7 @@ const LENS_W = TAB_W + 21
 const LENS_H = TAB_H + 21
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
-const SHRINK = 0.1                  // seen through the held lens, the bar and the page under it are this much smaller
+const SHRINK = 0.15                 // seen through the held lens, the bar and the page under it are this much smaller
 // native mode only: the refracting layer reaches this far past the lens on every side, so that
 // shrinking the backdrop has real pixels to pull in from outside the lens
 const MARGIN = 26
