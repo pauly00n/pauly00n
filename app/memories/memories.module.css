@@ -19,9 +19,13 @@
   background: linear-gradient(transparent, rgba(0, 0, 0, .62));
   opacity: 0; transition: opacity .2s ease-out; pointer-events: none;
 }
-.tile:hover figcaption, .tile:focus-within figcaption { opacity: 1; }
-/* touch screens have no hover, so a caption is always shown there, small */
-@media (hover: none) { .tile figcaption { opacity: 1; font-size: 12px; padding: 22px 10px 8px; } }
+.tile:hover figcaption, .tile:focus-within figcaption, .tile[data-on] figcaption { opacity: 1; }
+/* touch screens: the caption shows while the tile is on the middle line (components/scroll-hover.tsx).
+   a finger's sticky :hover is ignored there. */
+@media (hover: none) {
+  .tile figcaption { font-size: 12px; padding: 22px 10px 8px; }
+  .tile:hover:not([data-on]) figcaption { opacity: 0; }
+}
 
 /* phones: the hero across the top, then the other eight in even pairs. every tile in a row is the same
    height, so the page ends on a straight edge. */

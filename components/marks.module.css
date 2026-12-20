@@ -5,7 +5,7 @@
 /* phones: a long name may wrap like ordinary text, so it does not leave a short line before it */
 @media (max-width: 640px) { .org { white-space: normal; } }
 .org span { text-decoration: underline; text-decoration-color: var(--ul); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
-.org:hover span { text-decoration-color: var(--ink); }
+.org:hover span, .org[data-on] span { text-decoration-color: var(--ink); }
 .ico { display: inline-block; width: 1em; height: 1em; object-fit: contain; vertical-align: -0.14em; margin-right: 0.38em; border-radius: 2.5px; }
 /* a hairline round icons that would otherwise blur into the page: ones on a white square, and the navy aws one */
 .edge { box-shadow: 0 0 0 0.5px var(--ul); }
@@ -23,5 +23,5 @@
   -webkit-mask: url(/icons/numenor-scribble.png) center / 100% 100% no-repeat;
   mask: url(/icons/numenor-scribble.png) center / 100% 100% no-repeat;
 }
-.mark:hover .nm::after, .mark:focus-visible .nm::after { opacity: .3; }
+.mark:hover .nm::after, .mark:focus-visible .nm::after, .mark[data-on] .nm::after { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .nm::after { transition: none; } }
