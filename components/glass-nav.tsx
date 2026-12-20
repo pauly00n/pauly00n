@@ -48,7 +48,7 @@ const LENS_W = TAB_W + 28
 const LENS_H = TAB_H + 24
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
-const SHRINK = 0.2                  // seen through the held lens, the bar and the page under it are this much smaller
+const SHRINK = 0.1                  // seen through the held lens, the bar and the page under it are this much smaller
 // native mode only: the refracting layer reaches this far past the lens on every side, so that
 // shrinking the backdrop has real pixels to pull in from outside the lens
 const MARGIN = 26
