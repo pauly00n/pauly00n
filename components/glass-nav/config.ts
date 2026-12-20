@@ -15,7 +15,7 @@ export const TABS: readonly { label: string; href: string; w: number; external: 
 ]
 
 // ---- size, in css px
-export const TAB_H = 31
+export const TAB_H = 34
 export const PAD = 3.5                                  // gap between the tabs and the bar's edge
 export const TAB_W = TABS.reduce((sum, t) => sum + t.w, 0) / TABS.length   // the average tab
 export const BAR_W = PAD * 2 + TAB_W * TABS.length
