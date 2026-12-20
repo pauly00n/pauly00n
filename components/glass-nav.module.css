@@ -32,21 +32,26 @@
   font-family: var(--font-active), system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
   -webkit-user-drag: none; -webkit-font-smoothing: antialiased;
 }
-.tab:focus-visible { outline: 1.5px solid #f4f4f4; outline-offset: -3px; }
+/* no focus ring on the tabs. keyboard focus shows as the label going fully bright instead. */
+.tab:focus, .tab:focus-visible { outline: none; }
+.tab:focus-visible { opacity: 1 !important; }
 
 /* the lens. --lift runs 0 (flat on the bar) to 1 (held) */
 .lens {
   --lift: 0;
-  position: absolute; z-index: 2; left: 0; top: var(--pad); width: var(--tab-w); height: var(--tab-h); border-radius: 999px;
+  position: absolute; z-index: 2; left: 0; top: 0; border-radius: 999px; overflow: hidden;
   pointer-events: none; will-change: transform;
-  box-shadow: 0 calc(var(--lift) * 6px) calc(var(--lift) * 16px) rgba(0, 0, 0, calc(var(--lift) * .5));
+  box-shadow: 0 calc(var(--lift) * 6px) calc(var(--lift) * 18px) rgba(0, 0, 0, calc(var(--lift) * .45)), 0 0 0 .5px rgba(0, 0, 0, calc(var(--lift) * .55));
 }
-.lensRefract { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; background: #0a0a0a; will-change: transform; }
+.lensRefract { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; opacity: 0; background: #0a0a0a; will-change: transform; }
 .space { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 /* inside the lens the page is softened and dimmed less than under the bar: clearer glass, labels still on top */
-.spacePage { position: absolute; inset: -40px; filter: blur(2.5px); }
+/* inside the lens the page is sharp: clear glass. only the rim bends it. */
+.spacePage { position: absolute; inset: -40px; }
 .spacePage .mirror { left: 40px; top: 40px; }
-.spaceTint { position: absolute; inset: -40px; background: linear-gradient(rgba(255, 255, 255, .09), rgba(255, 255, 255, .09)), rgba(10, 10, 10, .3); }
+/* the bar's own body as seen through the lens, a little lighter than outside it, and only where the bar is,
+   so the lens rim visibly bends the bar's edge */
+.spaceTint { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13)), rgba(10, 10, 10, .25); }
 .spaceLabels { position: absolute; inset: 0; display: flex; padding: var(--pad); }
 .spaceLabels span {
   display: flex; align-items: center; justify-content: center; color: #fff;
@@ -56,5 +61,6 @@
 .lensFill { position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
 .lensRim {
   position: absolute; inset: 0; border-radius: inherit; opacity: var(--lift);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(255, 255, 255, .2), inset 0 0 0 .5px rgba(255, 255, 255, .32), inset 0 0 10px -3px rgba(255, 255, 255, .4);
+  /* a hairline and a faint top light. the bright part of the rim is the refraction itself, not a painted ring */
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .16);
 }

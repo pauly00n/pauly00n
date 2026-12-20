@@ -39,9 +39,13 @@ const FOLLOW = [900, 46] as const   // lens x while the pointer is down: tight, 
 const SETTLE = [330, 23] as const   // lens x after release: one small overshoot
 const LIFT = [520, 44] as const     // lift 0..1: quick, no bounce
 const JELLY = [620, 40] as const    // squash and stretch: follows the lift cleanly, a faint give when the lens stops
-const LIFT_SX = 0.24                // how much wider the lifted lens is
-const LIFT_SY = 0.72                // how much taller: it bulges well past the bar
-const MAGNIFY = 0.10                // how much the lifted lens enlarges what is under it
+// the lifted lens is a true pill of this size: it grows by the same margin on every side,
+// so its ends stay round and the rim is the same thickness all the way round.
+const LENS_W = TAB_W + 26
+const LENS_H = TAB_H + 22
+const LIFT_SX = LENS_W / TAB_W - 1
+const LIFT_SY = LENS_H / TAB_H - 1
+const MAGNIFY = 0.06                // how much the lifted lens enlarges what is under it
 const STRETCH_PER_PX_S = 1 / 2400   // stretch gained per px/s of lens speed
 const STRETCH_MAX = 0.26
 const RUBBER = 0.22                 // how far the lens follows past either end
@@ -51,16 +55,33 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const rubber = (x: number) =>
   x < X_MIN ? X_MIN - (X_MIN - x) * RUBBER : x > X_MAX ? X_MAX + (x - X_MAX) * RUBBER : x
 
-function GlassFilter({ id, maps, blur, specular, saturation }: {
+function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0 }: {
   id: string; maps: GlassMaps; blur: number; specular: number; saturation: number
+  /** colour fringing at the rim: red, green and blue are bent by slightly different amounts, like real glass */
+  fringe?: number
 }) {
+  // colour matrices that keep one channel and the alpha
+  const only = (c: 0 | 1 | 2) => ['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'][c]
   // x, y, width, height on feImage are required: safari only places the map when they are set
   const at = { x: 0, y: 0, width: maps.w, height: maps.h, preserveAspectRatio: 'none' as const }
   return (
     <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blurred" />
       <feImage href={maps.disp} xlinkHref={maps.disp} {...at} result="disp" />
-      <feDisplacementMap in="blurred" in2="disp" scale={maps.scale} xChannelSelector="R" yChannelSelector="G" result="bent" />
+      {fringe > 0 ? (
+        <>
+          <feDisplacementMap in="blurred" in2="disp" scale={maps.scale * (1 - fringe)} xChannelSelector="R" yChannelSelector="G" result="bent_r" />
+          <feColorMatrix in="bent_r" type="matrix" values={only(0)} result="only_r" />
+          <feDisplacementMap in="blurred" in2="disp" scale={maps.scale} xChannelSelector="R" yChannelSelector="G" result="bent_g" />
+          <feColorMatrix in="bent_g" type="matrix" values={only(1)} result="only_g" />
+          <feDisplacementMap in="blurred" in2="disp" scale={maps.scale * (1 + fringe)} xChannelSelector="R" yChannelSelector="G" result="bent_b" />
+          <feColorMatrix in="bent_b" type="matrix" values={only(2)} result="only_b" />
+          <feBlend in="only_r" in2="only_g" mode="screen" result="rg" />
+          <feBlend in="rg" in2="only_b" mode="screen" result="bent" />
+        </>
+      ) : (
+        <feDisplacementMap in="blurred" in2="disp" scale={maps.scale} xChannelSelector="R" yChannelSelector="G" result="bent" />
+      )}
       <feColorMatrix in="bent" type="saturate" values={String(saturation)} result="bent_sat" />
       <feImage href={maps.spec} xlinkHref={maps.spec} {...at} result="spec" />
       <feComposite in="bent_sat" in2="spec" operator="in" result="spec_lit" />
@@ -95,21 +116,33 @@ export function GlassNav() {
     drag: false, pid: -1, raf: 0, last: 0, still: false,
   })
   // the lens's first position is rendered by the server; after that only the spring writes it
-  const [lensInit] = useState(() => ({ transform: `translate3d(${centre(active) - TAB_W / 2}px,0,0)` }))
+  const [lensInit] = useState(() => ({
+    width: TAB_W, height: TAB_H,
+    transform: `translate3d(${centre(active) - TAB_W / 2}px,${PAD}px,0)`,
+  }))
 
   const apply = useCallback(() => {
     const p = st.current
     const lens = lensRef.current, space = spaceRef.current
     if (!lens || !space) return
     const l = clamp01(p.lift)
-    lens.style.transform = `translate3d(${p.x - TAB_W / 2}px,0,0) scale(${p.sx},${p.sy})`
+    // the lens changes its real width and height, never a scale: a scaled pill has squashed ends
+    const w = TAB_W * p.sx, h = TAB_H * p.sy
+    lens.style.width = `${w}px`
+    lens.style.height = `${h}px`
+    lens.style.transform = `translate3d(${p.x - w / 2}px,${BAR_H / 2 - h / 2}px,0)`
     lens.style.setProperty('--lift', String(l))
-    // the clone inside the lens is laid out in the bar's own coordinates. undo the lens's
-    // squash so the glass deforms but its contents do not, then enlarge a little about the centre.
+    // the refracting layer is always laid out at the full lifted size, which is the size its map was
+    // built for, and fitted to the lens. fully lifted the fit is exact. its contents are laid out in the
+    // bar's own coordinates, un-fitted so they keep their shape, then enlarged a little about the centre.
+    const fx = w / LENS_W, fy = h / LENS_H
     const m = 1 + MAGNIFY * l
     space.style.transform =
-      `translate(${TAB_W / 2}px,${TAB_H / 2}px) scale(${m / p.sx},${m / p.sy}) translate(${-p.x}px,${-BAR_H / 2}px)`
-    if (lensRefractRef.current) lensRefractRef.current.style.opacity = String(clamp01(l * 1.5))
+      `translate(${LENS_W / 2}px,${LENS_H / 2}px) scale(${m / fx},${m / fy}) translate(${-p.x}px,${-BAR_H / 2}px)`
+    if (lensRefractRef.current) {
+      lensRefractRef.current.style.transform = `scale(${fx},${fy})`
+      lensRefractRef.current.style.opacity = String(clamp01(l * 1.5))
+    }
     if (lensFillRef.current) lensFillRef.current.style.opacity = String(1 - l)
     linkRefs.current.forEach((a, i) => {
       if (a) a.style.opacity = String(0.5 + 0.5 * clamp01(1 - Math.abs(p.x - centre(i)) / TAB_W))
@@ -165,7 +198,7 @@ export function GlassNav() {
   useEffect(() => {
     const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 14, thickness: 60, ior: 3 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
-    const lens = buildGlassMaps(TAB_W, TAB_H, { radius: TAB_H / 2, bezel: 11, thickness: 15, ior: 1.6 })
+    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7 })
     if (bar && lens) setMaps({ bar, lens })
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const on = () => { st.current.still = mq.matches }
@@ -294,7 +327,7 @@ export function GlassNav() {
       <svg aria-hidden="true" width="0" height="0" className={s.defs}>
         <defs>
           {maps && <GlassFilter id="lg-bar" maps={maps.bar} blur={4} specular={0.5} saturation={4} />}
-          {maps && <GlassFilter id="lg-lens" maps={maps.lens} blur={0} specular={0.75} saturation={4} />}
+          {maps && <GlassFilter id="lg-lens" maps={maps.lens} blur={0} specular={0.32} saturation={2} fringe={0.1} />}
         </defs>
       </svg>
 
@@ -337,7 +370,7 @@ export function GlassNav() {
 
         {/* the lens. flat fill at rest; when lifted, its own bent copy of the page, the bar and the labels */}
         <div ref={lensRef} className={s.lens} style={lensInit} aria-hidden="true">
-          <div ref={lensRefractRef} className={s.lensRefract} style={lensFilter} inert>
+          <div ref={lensRefractRef} className={s.lensRefract} style={{ width: LENS_W, height: LENS_H, ...lensFilter }} inert>
             <div ref={spaceRef} className={s.space} style={{ width: BAR_W, height: BAR_H }}>
               <div className={s.spacePage}><div ref={lensPageRef} className={s.mirror} /></div>
               <div className={s.spaceTint} />

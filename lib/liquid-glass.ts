@@ -18,6 +18,8 @@ export type GlassSpec = {
   thickness: number
   ior: number
   surface?: SurfaceFnName
+  /** width of the lit rim as a multiple of the bezel. the old pill used 2.5; a thin lens wants less */
+  rim?: number
 }
 
 export type GlassMaps = {
@@ -74,7 +76,7 @@ export function buildGlassMaps(w: number, h: number, spec: GlassSpec): GlassMaps
   return {
     w, h,
     disp: toUrl(w, h, d),
-    spec: toUrl(w, h, generateSpecularRGBA(w, h, r, bezel * 2.5)),
+    spec: toUrl(w, h, generateSpecularRGBA(w, h, r, bezel * (spec.rim ?? 2.5))),
     scale: maxDisp,
   }
 }
