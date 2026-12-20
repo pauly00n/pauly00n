@@ -10,6 +10,7 @@
 // the maps come from lib/glass-maps.ts.
 
 import type { GlassMaps } from '@/lib/glass-maps'
+import { SHRINK_BLUR } from './config'
 
 // colour matrices that keep one colour channel and throw away the other two
 const ONLY = ['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
@@ -44,7 +45,7 @@ export function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0, 
           <feComposite in="ramp_right" in2="ramp_both" operator="arithmetic" k1={0} k2={0} k3={1} k4={0} data-map="mix-start" result="ramp_mixed" />
           <feComposite in="ramp_left" in2="ramp_mixed" operator="arithmetic" k1={0} k2={0} k3={1} k4={0} data-map="mix-end" result="ramp" />
           {/* a hair of blur first. making a picture smaller by skipping pixels leaves grain; this evens it out */}
-          <feGaussianBlur in="SourceGraphic" stdDeviation={0.45} result="even" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation={SHRINK_BLUR} result="even" />
           <feDisplacementMap in="even" in2="ramp" scale={0} xChannelSelector="R" yChannelSelector="G" data-map="shrink" result="shrunk" />
         </>
       )}
