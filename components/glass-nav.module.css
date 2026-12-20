@@ -1,7 +1,7 @@
 /* the liquid glass top bar. geometry (sizes, positions) is set from glass-nav.tsx. */
 
-.wrap { position: fixed; top: 22px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
-@media (max-width: 640px) { .wrap { top: 14px; } }
+.wrap { position: fixed; top: 32px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+@media (max-width: 640px) { .wrap { top: 20px; } }
 .defs { position: absolute; overflow: hidden; pointer-events: none; }
 
 .bar {
@@ -29,7 +29,7 @@
 .tab {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
   border-radius: 999px; color: #f4f4f4; text-decoration: none; opacity: .5;
-  font-family: var(--font-active), system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
+  font-family: var(--font-active), system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
   -webkit-user-drag: none; -webkit-font-smoothing: antialiased;
 }
 /* no focus ring on the tabs. keyboard focus shows as the label going fully bright instead. */
@@ -55,7 +55,7 @@
 .spaceLabels { position: absolute; inset: 0; display: flex; padding: var(--pad); }
 .spaceLabels span {
   display: flex; align-items: center; justify-content: center; color: #fff;
-  font-family: var(--font-active), system-ui, sans-serif; font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
+  font-family: var(--font-active), system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
 .lensFill { position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }

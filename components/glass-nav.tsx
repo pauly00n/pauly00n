@@ -25,9 +25,9 @@ const TABS = [
 
 // geometry, in css px. every tab is the same width so the lens never changes size
 // and its refraction map is built once.
-const TAB_W = 82
-const TAB_H = 30
-const PAD = 3
+const TAB_W = 90
+const TAB_H = 33
+const PAD = 3.5
 const BAR_W = PAD * 2 + TAB_W * TABS.length
 const BAR_H = TAB_H + PAD * 2
 const centre = (i: number) => PAD + TAB_W * i + TAB_W / 2
@@ -41,8 +41,8 @@ const LIFT = [520, 44] as const     // lift 0..1: quick, no bounce
 const JELLY = [620, 40] as const    // squash and stretch: follows the lift cleanly, a faint give when the lens stops
 // the lifted lens is a true pill of this size: it grows by the same margin on every side,
 // so its ends stay round and the rim is the same thickness all the way round.
-const LENS_W = TAB_W + 26
-const LENS_H = TAB_H + 22
+const LENS_W = TAB_W + 28
+const LENS_H = TAB_H + 24
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
 const MAGNIFY = 0.06                // how much the lifted lens enlarges what is under it
@@ -196,9 +196,9 @@ export function GlassNav() {
 
   // build the two refraction maps once, and honour reduced motion
   useEffect(() => {
-    const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 14, thickness: 60, ior: 3 })
+    const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
-    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7 })
+    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 16, thickness: 28, ior: 1.7, rim: 0.7 })
     if (bar && lens) setMaps({ bar, lens })
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const on = () => { st.current.still = mq.matches }
