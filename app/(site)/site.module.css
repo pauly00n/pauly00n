@@ -31,8 +31,8 @@
 
 .site section { margin-top: 52px; }
 .site h2 { font-size: inherit; font-weight: 400; color: var(--sec); margin: 0 0 10px; }
-/* the body of each section (paragraphs and lists) is set at 0.8 of the page size; the name and labels are not */
-.site section > p, .site section > ul { font-size: 0.8em; }
+/* the body of each section (paragraphs and lists) is set at 0.9 of the page size; the name and labels are not */
+.site section > p, .site section > ul { font-size: 0.9em; }
 .site p + p { margin-top: 14px; }
 .list li { margin-top: 7px; }
 .links li { display: block; margin-top: 5px; }
