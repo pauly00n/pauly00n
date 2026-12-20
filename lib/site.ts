@@ -56,13 +56,13 @@ export const people = {
 export type Memory = { src: string; alt: string; w: number; h: number; caption: string; focus: string }
 
 export const memories: Memory[] = [
-  { src: '/memories/sparklers.jpg', alt: 'Friends gathered around sparklers at night', w: 1024, h: 768, caption: '', focus: '50% 55%' },
-  { src: '/memories/patio.jpg', alt: 'Two friends holding drinks on a patio lit green and purple', w: 768, h: 1024, caption: '', focus: '50% 40%' },
-  { src: '/memories/sea-lion.jpg', alt: 'Hugging a painted sea lion statue on a pier', w: 768, h: 1024, caption: '', focus: '45% 45%' },
-  { src: '/memories/mirror.jpg', alt: 'Mirror photo of two friends in matching striped pajamas', w: 768, h: 1024, caption: '', focus: '40% 45%' },
-  { src: '/memories/cove.jpg', alt: 'Sitting on rocks above the ocean, looking out at the horizon', w: 666, h: 1182, caption: '', focus: '60% 60%' },
-  { src: '/memories/shibuya.jpg', alt: 'Shibuya crossing under a clear sky', w: 768, h: 1024, caption: '', focus: '18% 60%' },
-  { src: '/memories/tide-rocks.jpg', alt: 'Standing on coastal rocks in front of a wide blue sea', w: 768, h: 1024, caption: '', focus: '50% 70%' },
-  { src: '/memories/sunset.jpg', alt: 'Orange and violet sunset over a backyard', w: 768, h: 1024, caption: '', focus: '50% 40%' },
-  { src: '/memories/villa.jpg', alt: 'Friends by a pool under woven lanterns at night', w: 768, h: 1024, caption: '', focus: '50% 60%' },
+  { src: '/memories/sparklers.jpg', alt: 'Friends gathered around sparklers at night', w: 1024, h: 768, caption: 'goofs', focus: '50% 55%' },
+  { src: '/memories/patio.jpg', alt: 'Two friends holding drinks on a patio lit green and purple', w: 768, h: 1024, caption: 'me and the goat', focus: '50% 40%' },
+  { src: '/memories/sea-lion.jpg', alt: 'Hugging a painted sea lion statue on a pier', w: 768, h: 1024, caption: 'lil bro', focus: '45% 45%' },
+  { src: '/memories/mirror.jpg', alt: 'Mirror photo of two friends in matching striped pajamas', w: 768, h: 1024, caption: 'post massage', focus: '40% 45%' },
+  { src: '/memories/cove.jpg', alt: 'Sitting on rocks above the ocean, looking out at the horizon', w: 666, h: 1182, caption: 'sunset', focus: '60% 60%' },
+  { src: '/memories/shibuya.jpg', alt: 'Shibuya crossing under a clear sky', w: 768, h: 1024, caption: 'JAPAN!!', focus: '18% 60%' },
+  { src: '/memories/tide-rocks.jpg', alt: 'Standing on coastal rocks in front of a wide blue sea', w: 768, h: 1024, caption: 'monterey!!', focus: '50% 70%' },
+  { src: '/memories/sunset.jpg', alt: 'Orange and violet sunset over a backyard', w: 768, h: 1024, caption: 'home sweet home', focus: '50% 40%' },
+  { src: '/memories/villa.jpg', alt: 'Friends by a pool under woven lanterns at night', w: 768, h: 1024, caption: 'bali', focus: '50% 60%' },
 ]

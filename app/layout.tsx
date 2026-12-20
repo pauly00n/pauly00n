@@ -4,14 +4,13 @@ import './globals.css'
 import { fontVars } from '@/lib/fonts'
 import { jsonLd } from '@/lib/seo'
 import { GlassNav } from '@/components/glass-nav/glass-nav'
-import { FontToggle } from '@/components/font-toggle'
 import s from './site.module.css'
 
 export { metadata, viewport } from '@/lib/seo'
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fontVars} suppressHydrationWarning>
+    <html lang="en" className={fontVars}>
       <head>
         {jsonLd.map((data, i) => (
           // "<" is escaped so the data can never close the script tag early
@@ -22,7 +21,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <GlassNav />
         {/* everything inside [data-glass-source] is what the bar refracts, so pages go in here */}
         <div className={s.site} data-glass-source="">{children}</div>
-        <FontToggle />
       </body>
     </html>
   )

@@ -9,19 +9,3 @@ ul { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
-
-/* the typeface. --font-active is what every component uses; this block decides what it points at.
-   TEMPORARY: everything but the first line exists for the font toggle (components/font-toggle.tsx).
-   once a face is chosen, keep one line and delete the rest. the font variables come from lib/fonts.ts. */
-html { --font-active: var(--font-geist); }
-html[data-font="inter"] { --font-active: var(--font-inter); }
-html[data-font="instrument"] { --font-active: var(--font-instrument); }
-html[data-font="dm"] { --font-active: var(--font-dm); }
-html[data-font="hanken"] { --font-active: var(--font-hanken); }
-html[data-font="figtree"] { --font-active: var(--font-figtree); }
-html[data-font="schibsted"] { --font-active: var(--font-schibsted); }
-html[data-font="newsreader"] { --font-active: var(--font-newsreader); }
-/* the device's own interface font: san francisco on apple devices, segoe or roboto elsewhere. downloads nothing. */
-html[data-font="system"] { --font-active: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui; }
-/* sf compact is not offered to web pages. this works only on a machine that has it installed as a normal font. */
-html[data-font="compact"] { --font-active: "SF Compact Text", "SF Compact Display", "SF Compact", -apple-system, system-ui; }
