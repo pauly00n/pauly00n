@@ -63,5 +63,5 @@ export const memories: Memory[] = [
   { src: '/memories/mirror.jpg', alt: 'Mirror photo of two friends in matching striped pajamas', w: 768, h: 1024, caption: 'post massage', focus: '40% 45%' },
   { src: '/memories/sparklers.jpg', alt: 'Friends gathered around sparklers at night', w: 1024, h: 768, caption: 'goofs', focus: '50% 55%' },
   { src: '/memories/sunset.jpg', alt: 'Orange and violet sunset over a backyard', w: 768, h: 1024, caption: 'home sweet home', focus: '50% 40%' },
-  { src: '/memories/villa.jpg', alt: 'Friends by a pool under woven lanterns at night', w: 768, h: 1024, caption: 'bali', focus: '50% 60%' },
+  { src: '/memories/villa.jpg', alt: 'Friends by a pool under woven lanterns at night', w: 768, h: 1024, caption: 'bali', focus: '100% 60%' },
 ]
