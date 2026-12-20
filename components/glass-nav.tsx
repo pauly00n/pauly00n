@@ -3,7 +3,8 @@
 // the top bar. liquid glass in the apple sense: a glass bar that refracts the page
 // scrolling under it, and a selection lens that sits flat on the current tab until you
 // press. on press the lens lifts, clears, magnifies what is under it and follows the
-// pointer with a spring; it stretches with speed, rubber-bands past the ends, and on
+// pointer with a spring; it stretches with speed, stops at the end tabs (pull further and the
+// whole bar gives a few pixels), and on
 // release drops onto the nearest tab and goes there.
 //
 // refraction is the old site's lens maths (lib/liquid-glass.ts), run one of two ways:
@@ -44,8 +45,8 @@ const LIFT = [520, 44] as const     // lift 0..1: quick, no bounce
 const JELLY = [620, 40] as const    // squash and stretch: follows the lift cleanly, a faint give when the lens stops
 // the lifted lens is a true pill of this size: it grows by the same margin on every side,
 // so its ends stay round and the rim is the same thickness all the way round.
-const LENS_W = TAB_W + 28
-const LENS_H = TAB_H + 24
+const LENS_W = TAB_W + 16
+const LENS_H = TAB_H + 18
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
 const SHRINK = 0.1                  // seen through the held lens, the bar and the page under it are this much smaller
@@ -54,7 +55,11 @@ const SHRINK = 0.1                  // seen through the held lens, the bar and t
 const MARGIN = 26
 const STRETCH_PER_PX_S = 1 / 2400   // stretch gained per px/s of lens speed
 const STRETCH_MAX = 0.26
-const RUBBER = 0.22                 // how far the lens follows past either end
+// the lens never leaves the row of tabs. pulling past an end tugs the whole bar instead, by this share
+// of the overshoot and never more than TUG_MAX px
+const TUG = 0.045
+const TUG_MAX = 5
+const TUG_SPRING = [520, 34] as const
 
 type Mode = 'native' | 'clone'
 // there is no reliable feature test for "svg filter as backdrop-filter", so this names the one engine
@@ -67,8 +72,12 @@ function detectMode(): Mode {
 
 const activeFrom = (path: string) => (path.startsWith('/memories') ? 1 : 0)
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const rubber = (x: number) =>
-  x < X_MIN ? X_MIN - (X_MIN - x) * RUBBER : x > X_MAX ? X_MAX + (x - X_MAX) * RUBBER : x
+const hold = (x: number) => (x < X_MIN ? X_MIN : x > X_MAX ? X_MAX : x)
+// overshoot is measured from the bar's own edge, so nothing tugs while the pointer is still on the bar
+const tugFor = (x: number) => {
+  const over = x < 0 ? x : x > BAR_W ? x - BAR_W : 0
+  return Math.sign(over) * Math.min(Math.abs(over) * TUG, TUG_MAX)
+}
 
 function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0, ramp, margin = 0 }: {
   id: string; maps: GlassMaps; blur: number; specular: number; saturation: number
@@ -137,12 +146,15 @@ export function GlassNav() {
   const [mode, setMode] = useState<Mode | null>(null)
   const modeRef = useRef<Mode | null>(null)
   const lensMapSize = useRef('')
+  // clone mode re-aligns its page copies when the bar is tugged; set by the clone effect
+  const tugSync = useRef<() => void>(() => {})
 
   // spring state lives outside react: it changes every frame and must not re-render
   const st = useRef({
     x: centre(active), vx: 0, tx: centre(active),
     lift: 0, vl: 0, tl: 0,
     sx: 1, vsx: 0, sy: 1, vsy: 0,
+    tug: 0, vt: 0, tt: 0,
     drag: false, pid: -1, raf: 0, last: 0, still: false,
   })
   // the lens's first position is rendered by the server; after that only the spring writes it
@@ -156,6 +168,9 @@ export function GlassNav() {
     const lens = lensRef.current, space = spaceRef.current
     if (!lens) return
     const l = clamp01(p.lift)
+    // the tug moves the bar with `left`, not a transform: a transform on the bar would blank the native backdrop
+    if (barRef.current) barRef.current.style.left = `${p.tug.toFixed(2)}px`
+    tugSync.current()
     // the lens changes its real width and height, never a scale: a scaled pill has squashed ends
     const w = TAB_W * p.sx, h = TAB_H * p.sy
     lens.style.width = `${w}px`
@@ -214,7 +229,7 @@ export function GlassNav() {
     const p = st.current
     p.raf = 0
     if (p.still) {
-      p.x = p.tx; p.vx = 0; p.lift = p.tl; p.vl = 0; p.sx = 1 + LIFT_SX * p.tl; p.sy = 1 + LIFT_SY * p.tl
+      p.x = p.tx; p.vx = 0; p.lift = p.tl; p.vl = 0; p.tug = p.tt; p.vt = 0; p.sx = 1 + LIFT_SX * p.tl; p.sy = 1 + LIFT_SY * p.tl
       apply()
       return
     }
@@ -226,6 +241,7 @@ export function GlassNav() {
       const h = dt / 2
       p.vx += (-kx * (p.x - p.tx) - cx * p.vx) * h; p.x += p.vx * h
       p.vl += (-LIFT[0] * (p.lift - p.tl) - LIFT[1] * p.vl) * h; p.lift += p.vl * h
+      p.vt += (-TUG_SPRING[0] * (p.tug - p.tt) - TUG_SPRING[1] * p.vt) * h; p.tug += p.vt * h
       const stretch = Math.min(Math.abs(p.vx) * STRETCH_PER_PX_S, STRETCH_MAX)
       const tsx = (1 + LIFT_SX * p.lift) * (1 + stretch)
       const tsy = (1 + LIFT_SY * p.lift) * (1 - stretch * 0.5)
@@ -238,9 +254,10 @@ export function GlassNav() {
       Math.abs(p.x - p.tx) < 0.05 && Math.abs(p.vx) < 2 &&
       Math.abs(p.lift - p.tl) < 0.002 && Math.abs(p.vl) < 0.02 &&
       Math.abs(p.vsx) < 0.01 && Math.abs(p.vsy) < 0.01 &&
+      Math.abs(p.tug - p.tt) < 0.02 && Math.abs(p.vt) < 0.5 &&
       Math.abs(p.sx - (1 + LIFT_SX * p.tl)) < 0.002 && Math.abs(p.sy - (1 + LIFT_SY * p.tl)) < 0.002
     if (resting) {
-      p.x = p.tx; p.vx = 0; p.lift = p.tl; p.vl = 0; p.sx = 1 + LIFT_SX * p.tl; p.sy = 1 + LIFT_SY * p.tl
+      p.x = p.tx; p.vx = 0; p.lift = p.tl; p.vl = 0; p.tug = p.tt; p.vt = 0; p.sx = 1 + LIFT_SX * p.tl; p.sy = 1 + LIFT_SY * p.tl
       p.vsx = 0; p.vsy = 0; p.last = 0
       apply()
       return
@@ -257,7 +274,7 @@ export function GlassNav() {
   useEffect(() => {
     const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
-    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 16, thickness: 28, ior: 1.7, rim: 0.7 })
+    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 14, thickness: 25, ior: 1.7, rim: 0.7 })
     if (bar && lens) setMaps({ bar, lens, ramp: buildRampMap(LENS_W + MARGIN * 2, LENS_H + MARGIN * 2) })
     const m = detectMode()
     modeRef.current = m
@@ -291,12 +308,12 @@ export function GlassNav() {
     const sync = () => {
       // a 2d translate on purpose: a 3d one gives the clone its own compositing layer, and safari
       // then draws it past the svg filter instead of through it
-      const t = `translate(${-geo.left}px,${-geo.top - window.scrollY}px)`
+      const t = `translate(${-geo.left - st.current.tug}px,${-geo.top - window.scrollY}px)`
       for (const h of holders) h.style.transform = t
     }
     const measure = () => {
       const r = bar.getBoundingClientRect()
-      geo.left = r.left; geo.top = r.top
+      geo.left = r.left - st.current.tug; geo.top = r.top
       const w = `${document.documentElement.clientWidth}px`
       for (const h of holders) h.style.width = w
       sync()
@@ -318,6 +335,7 @@ export function GlassNav() {
     const schedule = () => { if (!raf) raf = requestAnimationFrame(rebuild) }
 
     rebuild()
+    tugSync.current = sync
     const mo = new MutationObserver(schedule)
     mo.observe(src, { childList: true, subtree: true, characterData: true, attributes: true })
     src.addEventListener('load', schedule, true)
@@ -326,6 +344,7 @@ export function GlassNav() {
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', sync, { passive: true })
     return () => {
+      tugSync.current = () => {}
       mo.disconnect(); ro.disconnect()
       src.removeEventListener('load', schedule, true)
       window.removeEventListener('resize', measure)
@@ -338,7 +357,8 @@ export function GlassNav() {
   useEffect(() => { if (mode && maps) { lensMapSize.current = ''; apply() } }, [mode, maps, apply])
 
   // pointer: press lifts, drag follows, release drops and goes
-  const localX = (e: React.PointerEvent) => e.clientX - (barRef.current?.getBoundingClientRect().left ?? 0)
+  // measured from where the bar rests, not from where a tug has moved it
+  const localX = (e: React.PointerEvent) => e.clientX - ((barRef.current?.getBoundingClientRect().left ?? 0) - st.current.tug)
 
   const onDown = (e: React.PointerEvent<HTMLElement>) => {
     // modified and non-primary clicks stay ordinary link clicks (open in new tab and so on)
@@ -348,25 +368,30 @@ export function GlassNav() {
     // already gone); the drag still works while the pointer stays over the bar.
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch {}
     p.drag = true; p.pid = e.pointerId
-    p.tl = 1; p.tx = rubber(localX(e))
+    const x = localX(e)
+    p.tl = 1; p.tx = hold(x); p.tt = tugFor(x)
     kick()
   }
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
     const p = st.current
     if (!p.drag || e.pointerId !== p.pid) return
-    p.tx = rubber(localX(e))
+    const x = localX(e)
+    p.tx = hold(x); p.tt = tugFor(x)
     kick()
   }
   const onUp = (e: React.PointerEvent<HTMLElement>) => {
     const p = st.current
     if (!p.drag || e.pointerId !== p.pid) return
-    p.drag = false; p.tl = 0
+    p.drag = false; p.tl = 0; p.tt = 0
     const i = Math.max(0, Math.min(TABS.length - 1, Math.round((localX(e) - X_MIN) / TAB_W)))
     p.tx = centre(i)
     kick()
     const link = linkRefs.current[i]
     if (TABS[i].external) {
-      // the resume opens in a new tab, so the lens visits it and comes back
+      // the resume opens in a new tab, so the lens visits it and comes back. the page left behind stops
+      // animating while it is in the background, so the tug is put back at once and not left half way.
+      p.tug = 0; p.vt = 0
+      apply()
       link?.click()
       window.setTimeout(() => { if (!st.current.drag) { st.current.tx = centre(activeRef.current); kick() } }, 450)
     } else if (i !== activeRef.current) {
@@ -376,7 +401,7 @@ export function GlassNav() {
   const onCancel = () => {
     const p = st.current
     if (!p.drag) return
-    p.drag = false; p.tl = 0; p.tx = centre(activeRef.current)
+    p.drag = false; p.tl = 0; p.tt = 0; p.tx = centre(activeRef.current)
     kick()
   }
   // a real pointer click was already handled on pointer up. keyboard and the synthetic click above go through.
