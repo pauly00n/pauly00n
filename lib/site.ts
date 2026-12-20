@@ -1,4 +1,4 @@
-// the words on the home page. edit here, not in the components.
+// every word, link and photo on the site. to change what the site says, edit this file only.
 
 export const site = {
   name: 'Paul Yoon',
@@ -12,19 +12,19 @@ export type Org = {
   name: string
   url: string
   icon: string
-  /** the mark sits on its own white square and wants a hairline edge */
-  boxed?: boolean
+  /** draw a hairline round the icon: for icons on a white square, and dark ones that would vanish into the page */
+  edge?: boolean
 }
 
 export const orgs = {
   numenor: { name: 'Numenor AI', url: 'https://numenor.ai/', icon: '' },
   sso: { name: 'Stanford Symphony Orchestra', url: 'https://orchestras.stanford.edu/ensembles/sso', icon: '/icons/sso.png' },
-  aws: { name: 'Amazon Web Services', url: 'https://aws.amazon.com/sagemaker/hyperpod/', icon: '/icons/aws.png' },
-  ashley: { name: 'Stanford Ashley Lab', url: 'https://ashleylab.stanford.edu', icon: '/icons/math.png', boxed: true },
-  aimi: { name: 'Stanford AIMI', url: 'https://aimi.stanford.edu', icon: '/icons/aimi.png', boxed: true },
-  math: { name: 'Stanford Mathematics', url: 'https://fredraj3.github.io/SemicircleLaw/', icon: '/icons/math.png', boxed: true },
+  aws: { name: 'Amazon Web Services', url: 'https://aws.amazon.com/sagemaker/hyperpod/', icon: '/icons/aws.png', edge: true },
+  ashley: { name: 'Stanford Ashley Lab', url: 'https://ashleylab.stanford.edu', icon: '/icons/math.png', edge: true },
+  aimi: { name: 'Stanford AIMI', url: 'https://aimi.stanford.edu', icon: '/icons/aimi.png', edge: true },
+  math: { name: 'Stanford Mathematics', url: 'https://fredraj3.github.io/SemicircleLaw/', icon: '/icons/math.png', edge: true },
   sundial: { name: 'Sundial', url: 'https://www.axios.com/2026/10/23/meta-ai-data-platform-sundial', icon: '/icons/sundial.png' },
-  med: { name: 'Stanford School of Medicine', url: 'https://jnm.snmjournals.org/content/62/supplement_1/143', icon: '/icons/med.png', boxed: true },
+  med: { name: 'Stanford School of Medicine', url: 'https://jnm.snmjournals.org/content/62/supplement_1/143', icon: '/icons/med.png', edge: true },
 } satisfies Record<string, Org>
 
 export const previously: { org: Org; start: string; end: string }[] = [
@@ -42,7 +42,6 @@ export const contact: { label: string; handle: string; href: string }[] = [
   { label: 'linkedin', handle: 'pauljinyoon', href: 'https://linkedin.com/in/pauljinyoon' },
   { label: 'twitter', handle: '@asian1x', href: 'https://x.com/asian1x' },
   { label: 'resume', handle: 'pdf', href: '/resume.pdf' },
-  { label: 'old site', handle: '2025 to 2026', href: '/old-site' },
 ]
 
 export const people = {
@@ -50,7 +49,7 @@ export const people = {
   beli: { name: '@asians on Beli', url: 'https://beliapp.co/app/asians' },
 }
 
-// the memories page. order matters: it fills the board in app/(site)/memories/page.tsx as
+// the memories page. order matters: it fills the board in app/memories/page.tsx as
 // hero, then lane a (three), lane b (two tall), lane c (three).
 // caption: leave '' for none; any text shows as a quiet line on hover.
 // focus: which part of the photo to keep when the tile crops it (css object-position).

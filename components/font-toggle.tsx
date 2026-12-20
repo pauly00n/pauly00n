@@ -1,9 +1,8 @@
 'use client'
 
-// TEMPORARY: a switch between candidate faces so paul can pick one on the real page.
-// seven sans options plus "original", the newsreader serif the site had before.
-// once the choice is made, delete this file, its use in app/(site)/layout.tsx, the
-// html[data-font] rule in globals.css, and the unused font in app/layout.tsx.
+// TEMPORARY: lets paul try candidate typefaces on the real page.
+// when a face is chosen: delete this file and its css, remove <FontToggle /> from app/layout.tsx,
+// and trim lib/fonts.ts and the html[data-font] rules in app/globals.css down to the winner.
 
 import { useEffect, useState } from 'react'
 import s from './font-toggle.module.css'
@@ -15,6 +14,7 @@ const FONTS = [
 ] as const
 type Font = (typeof FONTS)[number][0]
 
+/** switches the page to a face and remembers the choice for next visit */
 function applyFont(f: Font) {
   document.documentElement.dataset.font = f
   try { localStorage.setItem('font', f) } catch {}

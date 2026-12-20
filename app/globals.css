@@ -1,87 +1,18 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+/* rules for the whole document. everything else lives in a css module beside the file that uses it. */
 
-:root {
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.18 0.01 232);
-  --card: oklch(0.995 0 0);
-  --card-foreground: oklch(0.18 0.01 232);
-  --popover: oklch(0.995 0 0);
-  --popover-foreground: oklch(0.18 0.01 232);
-  --primary: oklch(0.22 0.01 232);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.96 0.005 232);
-  --secondary-foreground: oklch(0.22 0.01 232);
-  --muted: oklch(0.95 0.005 232);
-  --muted-foreground: oklch(0.50 0.01 232);
-  --accent: oklch(0.55 0.14 232);
-  --accent-foreground: oklch(0.99 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.005 232);
-  --input: oklch(0.91 0.005 232);
-  --ring: oklch(0.55 0.14 232);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+/* a small reset: predictable boxes, no default margins, images that behave */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #0a0a0a; color-scheme: dark; line-height: 1.5; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, h1, h2, p, ul, figure { margin: 0; }
+body { -webkit-font-smoothing: antialiased; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
 
-@theme inline {
-  --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
-  --font-serif: var(--font-playfair), 'Playfair Display', Georgia, serif;
-  --font-mono: var(--font-stix), 'STIX Two Text', 'Times New Roman', Times, serif;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-}
-
-/* the site is dark only. /old-site sets its own page colour. */
-html { background: #0a0a0a; color-scheme: dark; }
-/* the face the current site is set in. TEMPORARY second option, see components/font-toggle.tsx */
+/* the typeface. --font-active is what every component uses; this block decides what it points at.
+   TEMPORARY: everything but the first line exists for the font toggle (components/font-toggle.tsx).
+   once a face is chosen, keep one line and delete the rest. the font variables come from lib/fonts.ts. */
 html { --font-active: var(--font-geist); }
 html[data-font="inter"] { --font-active: var(--font-inter); }
 html[data-font="instrument"] { --font-active: var(--font-instrument); }
@@ -90,123 +21,7 @@ html[data-font="hanken"] { --font-active: var(--font-hanken); }
 html[data-font="figtree"] { --font-active: var(--font-figtree); }
 html[data-font="schibsted"] { --font-active: var(--font-schibsted); }
 html[data-font="newsreader"] { --font-active: var(--font-newsreader); }
-/* the device's own interface font: san francisco on apple devices, segoe or roboto elsewhere. nothing is downloaded. */
+/* the device's own interface font: san francisco on apple devices, segoe or roboto elsewhere. downloads nothing. */
 html[data-font="system"] { --font-active: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui; }
-/* sf compact is not offered to web pages. this only works on a machine that has it installed as a normal font;
-   everyone else falls back to the system font. */
+/* sf compact is not offered to web pages. this works only on a machine that has it installed as a normal font. */
 html[data-font="compact"] { --font-active: "SF Compact Text", "SF Compact Display", "SF Compact", -apple-system, system-ui; }
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    scroll-behavior: smooth;
-    /* never let iOS/Android inflate text per the OS text-size / autosizing
-       setting — the layouts are px/clamp-tuned and the boost breaks them */
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-  body {
-    @apply text-foreground;
-    background: transparent;
-  }
-}
-
-section[id] {
-  scroll-margin-top: 0 !important;
-}
-
-@layer utilities {
-  .animate-bounce {
-    animation: bounce 1s infinite;
-  }
-
-  @keyframes bounce {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-5px);
-    }
-  }
-
-  @keyframes driftBloom {
-    0%   { transform: translate(-150px, -150px); }
-    25%  { transform: translate( 150px, -150px); }
-    50%  { transform: translate( 150px,  150px); }
-    75%  { transform: translate(-150px,  150px); }
-    100% { transform: translate(-150px, -150px); }
-  }
-
-  /* Shared fade-up — used by Hero and About */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Projects section */
-  @keyframes projectsFadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes projectsFadeTopLeft {
-    from { opacity: 0; transform: translate(-12px, -12px); }
-    to   { opacity: 1; transform: translate(0, 0); }
-  }
-  @keyframes projectsFadeTopRight {
-    from { opacity: 0; transform: translate(12px, -12px); }
-    to   { opacity: 1; transform: translate(0, 0); }
-  }
-  @keyframes projectsFadeLeft {
-    from { opacity: 0; transform: translateX(-12px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-  @keyframes projectsFadeRight {
-    from { opacity: 0; transform: translateX(12px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-
-  /* Work / Experience section */
-  @keyframes workSlideUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Skills section */
-  @keyframes skillsFromLeft {
-    0%   { opacity: 0; transform: translateX(-20px); }
-    60%  { opacity: 1; transform: translateX(5px); }
-    80%  { transform: translateX(-2px); }
-    100% { opacity: 1; transform: translateX(0); }
-  }
-  @keyframes skillsFromRight {
-    0%   { opacity: 0; transform: translateX(20px); }
-    60%  { opacity: 1; transform: translateX(-5px); }
-    80%  { transform: translateX(2px); }
-    100% { opacity: 1; transform: translateX(0); }
-  }
-  @keyframes skillsFromBottom {
-    0%   { opacity: 0; transform: translateY(16px); }
-    60%  { opacity: 1; transform: translateY(-5px); }
-    80%  { transform: translateY(2px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html,
-  [data-deck] {
-    scroll-behavior: auto !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-  }
-}
