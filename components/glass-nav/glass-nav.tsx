@@ -18,7 +18,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { buildGlassMaps, buildRampMap, type GlassMaps } from '@/lib/glass-maps'
 import {
-  TABS, TAB_W, TAB_H, PAD, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK_TAPER,
+  TABS, LABEL_PX, TAB_H, PAD, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK_TAPER,
   BAR_GLASS, LENS_GLASS, BAR_LOOK, LENS_LOOK, centre, tabForPath, backFor, detectMode, type Mode,
 } from './config'
 import { GlassFilter, type Ramps } from './filter'
@@ -59,9 +59,10 @@ export function GlassNav() {
       : { filter: `url(#${id})` }
 
   // where the server draws the lens before any script runs. after that only paint.ts moves it.
-  const [lensStart] = useState(() => ({ width: TAB_W, height: TAB_H, transform: `translate3d(${centre(active) - TAB_W / 2}px,${PAD}px,0)` }))
+  const [lensStart] = useState(() => ({ width: TABS[active].w, height: TAB_H, transform: `translate3d(${centre(active) - TABS[active].w / 2}px,${PAD}px,0)` }))
   const sizes = { width: BAR_W, height: BAR_H, '--pad': `${PAD}px` } as CSSProperties
-  const tabSize = { width: TAB_W, height: TAB_H }
+  const tabSize = (i: number) => ({ width: TABS[i].w, height: TAB_H })
+  const labelSize = { fontSize: LABEL_PX }
 
   return (
     <header className={s.wrap}>
@@ -97,13 +98,13 @@ export function GlassNav() {
         {/* the real links */}
         <ul ref={el => { parts.current.tabs = el }} className={s.tabs}>
           {TABS.map((t, i) => (
-            <li key={t.href} style={tabSize}>
+            <li key={t.href} style={tabSize(i)}>
               {t.external ? (
                 <a ref={el => { parts.current.links[i] = el }} className={s.tab} href={t.href} target="_blank" rel="noopener"
-                  draggable={false} onClick={lens.onLinkClick}>{t.label}</a>
+                  draggable={false} style={labelSize} onClick={lens.onLinkClick}>{t.label}</a>
               ) : (
                 <Link ref={el => { parts.current.links[i] = el }} className={s.tab} href={t.href}
-                  aria-current={i === active ? 'page' : undefined} draggable={false} onClick={lens.onLinkClick}>{t.label}</Link>
+                  aria-current={i === active ? 'page' : undefined} draggable={false} style={labelSize} onClick={lens.onLinkClick}>{t.label}</Link>
               )}
             </li>
           ))}
@@ -123,7 +124,7 @@ export function GlassNav() {
           </div>
           <div ref={el => { parts.current.fill = el }} className={s.lensFill} />
           <div ref={el => { parts.current.labels = el }} className={s.lensLabels} style={{ width: BAR_W, height: BAR_H }}>
-            {TABS.map(t => <span key={t.href} style={tabSize}>{t.label}</span>)}
+            {TABS.map((t, i) => <span key={t.href} style={{ ...tabSize(i), ...labelSize }}>{t.label}</span>)}
           </div>
           <div className={s.lensRim} />
         </div>

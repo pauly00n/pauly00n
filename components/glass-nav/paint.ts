@@ -1,7 +1,7 @@
 // draws one moment of the lens's motion onto the page. springs.ts decides the numbers;
 // this file is the only place that writes them into styles.
 
-import { TABS, TAB_W, TAB_H, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK, centre, clamp01, type Mode } from './config'
+import { TABS, TAB_W, TAB_H, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK, centre, widthAt, clamp01, type Mode } from './config'
 import type { Motion } from './springs'
 
 /** the elements paint writes to. glass-nav.tsx fills these in. */
@@ -26,7 +26,7 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
   const { bar, lens, glass, fill, labels } = parts
   if (!lens) return
   const lift = clamp01(m.lift)
-  const w = TAB_W * m.sx, h = TAB_H * m.sy
+  const w = widthAt(m.x) * m.sx, h = TAB_H * m.sy
 
   // the tug moves the bar with `left`, never a transform: a transform on the bar blanks a native backdrop
   if (bar) bar.style.left = `${m.tug.toFixed(2)}px`

@@ -3,12 +3,12 @@
 // four things move, each on its own spring, each chasing a target:
 //   x      where the lens is along the bar        -> tx
 //   lift   0 flat on the bar, 1 held up           -> tl
-//   sx,sy  the lens's width and height (as a multiple of a tab), from lift and speed
+//   sx,sy  the lens's width and height (as a multiple of the tab it is over), from lift and speed
 //   tug    how far the whole bar is pulled aside  -> tt
 
-import { LENS_W, LENS_H, TAB_W, TAB_H, FOLLOW, SETTLE, LIFT, JELLY, TUG_SPRING, STRETCH_PER_SPEED, STRETCH_MAX, type Spring } from './config'
+import { LENS_GROW, LENS_H, TAB_W, TAB_H, FOLLOW, SETTLE, LIFT, JELLY, TUG_SPRING, STRETCH_PER_SPEED, STRETCH_MAX, type Spring } from './config'
 
-const GROW_X = LENS_W / TAB_W - 1   // how much wider the held lens is than a tab
+const GROW_X = LENS_GROW / TAB_W    // how much wider the held lens is than a tab, as a share of the average tab
 const GROW_Y = LENS_H / TAB_H - 1
 
 export type Motion = {

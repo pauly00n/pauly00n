@@ -1,20 +1,27 @@
 // every number the top bar is built from. to change how the bar looks or feels, change it here.
 
-export const TABS = [
-  { label: 'About', href: '/', external: false },
-  { label: 'Thoughts', href: '/thoughts', external: false },
-  { label: 'Memories', href: '/memories', external: false },
+// ---- the tabs. `w` is the tab's width in css px: the width of its label at LABEL_PX, plus LABEL_GAP on each
+// side. so the space between any two labels is the same, whatever their lengths. after changing a label or
+// the font, measure the new label and set w = label width + 2 * LABEL_GAP.
+export const LABEL_PX = 13.5
+export const LABEL_GAP = 16
+export const TABS: readonly { label: string; href: string; w: number; external: boolean }[] = [
+  { label: 'About', href: '/', w: 71, external: false },              // label is 38.8 wide
+  { label: 'Thoughts', href: '/thoughts', w: 92, external: false },   // 59.9
+  { label: 'Memories', href: '/memories', w: 94, external: false },   // 61.9
   // a tab can also be { external: true }: it then opens in a new tab and the lens comes back
-] as readonly { label: string; href: string; external: boolean }[]
+]
 
-// ---- size, in css px. every tab is the same width, so the lens never has to change size mid-drag.
-export const TAB_W = 72
-export const TAB_H = 33
+// ---- size, in css px
+export const TAB_H = 31
 export const PAD = 3.5                                  // gap between the tabs and the bar's edge
+export const TAB_W = TABS.reduce((sum, t) => sum + t.w, 0) / TABS.length   // the average tab
 export const BAR_W = PAD * 2 + TAB_W * TABS.length
 export const BAR_H = TAB_H + PAD * 2
-export const LENS_W = TAB_W + 17                        // the lens when held: a pill this big
-export const LENS_H = TAB_H + 21
+// the lens when held is this much bigger than the tab it is over
+export const LENS_GROW = 20
+export const LENS_W = Math.max(...TABS.map(t => t.w)) + LENS_GROW   // the widest it gets; the glass maps are made this size
+export const LENS_H = TAB_H + LENS_GROW
 export const MARGIN = 26                                // native mode: how far the lens's glass reaches past the lens
 
 // ---- glass. see lib/glass-maps.ts for what each field means.
@@ -46,12 +53,23 @@ export const HOLD_MS = 140
 export const HOLD_MOVE = 6
 
 // ---- small helpers on those numbers
+const LEFTS = TABS.map((_, i) => PAD + TABS.slice(0, i).reduce((sum, t) => sum + t.w, 0))
 /** x of the middle of tab i, measured from the bar's left edge */
-export const centre = (i: number) => PAD + TAB_W * i + TAB_W / 2
+export const centre = (i: number) => LEFTS[i] + TABS[i].w / 2
 /** keeps the lens between the first and last tab */
 export const hold = (x: number) => Math.max(centre(0), Math.min(centre(TABS.length - 1), x))
 /** which tab an x falls on */
-export const tabAt = (x: number) => Math.max(0, Math.min(TABS.length - 1, Math.round((x - centre(0)) / TAB_W)))
+export const tabAt = (x: number) => { let i = 0; while (i < TABS.length - 1 && x >= LEFTS[i + 1]) i++; return i }
+/** how wide the lens is at rest when its middle is at x: a tab's width over a tab, blending between neighbours */
+export const widthAt = (x: number) => {
+  const last = TABS.length - 1
+  if (x <= centre(0)) return TABS[0].w
+  if (x >= centre(last)) return TABS[last].w
+  let i = 0
+  while (x > centre(i + 1)) i++
+  const t = (x - centre(i)) / (centre(i + 1) - centre(i))
+  return TABS[i].w + (TABS[i + 1].w - TABS[i].w) * t
+}
 /** how far to tug the bar for a pointer at x. zero while the pointer is still on the bar. */
 export const tugFor = (x: number) => {
   const over = x < 0 ? x : x > BAR_W ? x - BAR_W : 0
