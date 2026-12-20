@@ -15,7 +15,7 @@ export type GlassSpec = {
   ior: number         // index of refraction: higher bends more
   rim?: number        // width of the lit rim, as a multiple of the bezel (default 2.5)
   res?: number        // map pixels per css pixel (default 1; 2 is smoother)
-  maxBend?: number    // cap on how far any pixel moves, css px (default: no cap)
+  maxBend?: number    // use a gentle bend that moves the edge pixel this far, css px (default: the real, steep one)
 }
 
 export type GlassMaps = { w: number; h: number; disp: string; spec: string; scale: number }
@@ -52,7 +52,10 @@ function bendProfile(spec: GlassSpec, bezel: number): Float64Array {
     const rx = -(eta * ny + sq) * nx, ry = eta - (eta * ny + sq) * ny   // the bent ray
     profile[i] = rx * ((y * bezel + spec.thickness) / ry)               // where it lands, sideways
   }
-  if (spec.maxBend) for (let i = 0; i < profile.length; i++) profile[i] = Math.max(-spec.maxBend, Math.min(spec.maxBend, profile[i]))
+  // the real profile is very steep at the edge: it squeezes many pixels into one, and a filter that squeezes
+  // that hard draws stair steps. with maxBend the profile is replaced by a smooth curve of the same kind
+  // (most at the edge, none at the inner side of the bezel) that never squeezes more than about 2.5 to 1.
+  if (spec.maxBend) for (let i = 0; i < profile.length; i++) profile[i] = spec.maxBend * (1 - i / profile.length) ** 2
   return profile
 }
 
