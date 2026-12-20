@@ -6,7 +6,9 @@
 export const LABEL_PX = 13.5
 export const LABEL_GAP = 11.2
 export const TABS: readonly { label: string; href: string; w: number; external: boolean }[] = [
-  { label: 'About', href: '/', w: 61, external: false },              // label is 38.8 wide
+  // About is short. it is given the last tab's width, not label + gap, so the two outer tabs match and the
+  // bar is symmetric about the middle tab.
+  { label: 'About', href: '/', w: 84, external: false },              // label is 38.8 wide
   { label: 'Thoughts', href: '/thoughts', w: 82, external: false },   // 59.9
   { label: 'Memories', href: '/memories', w: 84, external: false },   // 61.9
   // a tab can also be { external: true }: it then opens in a new tab and the lens comes back
