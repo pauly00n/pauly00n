@@ -45,8 +45,8 @@ const LIFT = [520, 44] as const     // lift 0..1: quick, no bounce
 const JELLY = [620, 40] as const    // squash and stretch: follows the lift cleanly, a faint give when the lens stops
 // the lifted lens is a true pill of this size: it grows by the same margin on every side,
 // so its ends stay round and the rim is the same thickness all the way round.
-const LENS_W = TAB_W + 16
-const LENS_H = TAB_H + 18
+const LENS_W = TAB_W + 21
+const LENS_H = TAB_H + 21
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
 const SHRINK = 0.1                  // seen through the held lens, the bar and the page under it are this much smaller
@@ -274,7 +274,7 @@ export function GlassNav() {
   useEffect(() => {
     const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
-    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 14, thickness: 25, ior: 1.7, rim: 0.7 })
+    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7 })
     if (bar && lens) setMaps({ bar, lens, ramp: buildRampMap(LENS_W + MARGIN * 2, LENS_H + MARGIN * 2) })
     const m = detectMode()
     modeRef.current = m
