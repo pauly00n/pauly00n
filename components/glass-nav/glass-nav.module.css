@@ -7,6 +7,8 @@
 .bar {
   position: relative; pointer-events: auto; border-radius: 999px; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  /* ios: a long press on a link would open its preview and menu. the bar uses long press for the lens. */
+  -webkit-touch-callout: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35);
 }
 
@@ -32,7 +34,7 @@
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
   border-radius: 999px; color: #f4f4f4; text-decoration: none; opacity: .5;
   font-family: var(--font-active), system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
-  -webkit-user-drag: none; -webkit-font-smoothing: antialiased;
+  -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-font-smoothing: antialiased;
 }
 /* no focus ring on the tabs. keyboard focus shows as the label going fully bright instead. */
 .tab:focus, .tab:focus-visible { outline: none; }

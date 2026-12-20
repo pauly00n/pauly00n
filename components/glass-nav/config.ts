@@ -35,6 +35,9 @@ export const STRETCH_PER_SPEED = 1 / 2400               // stretch gained per px
 export const STRETCH_MAX = 0.26
 export const TUG = 0.045                                // pull past the bar's edge and the bar follows by this share
 export const TUG_MAX = 5                                // and never by more than this many px
+// touch only: a finger that lifts sooner than this, without moving further than that, is a tap
+export const HOLD_MS = 140
+export const HOLD_MOVE = 6
 
 // ---- small helpers on those numbers
 /** x of the middle of tab i, measured from the bar's left edge */
