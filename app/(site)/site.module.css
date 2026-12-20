@@ -8,11 +8,10 @@
   font-size: 17px; line-height: 1.7; letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   min-height: 100svh;
-  /* the bar sits 38px from the top and is 40px tall. the name starts 57px below the bar,
-     one and a half times the space above it. */
-  padding: 135px 24px 140px;
+  /* the bar sits 38px from the top and is 40px tall. the name starts 74px below the bar. */
+  padding: 152px 24px 140px;
 }
-@media (max-width: 640px) { .site { padding: 100px 18px 110px; font-size: 16px; } }
+@media (max-width: 640px) { .site { padding: 111px 18px 110px; font-size: 16px; } }
 
 .col { width: 640px; max-width: 100%; margin: 0 auto; }
 .wide { width: 1040px; max-width: 100%; margin: 0 auto; }

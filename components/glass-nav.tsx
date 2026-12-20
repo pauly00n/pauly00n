@@ -48,6 +48,7 @@ const LENS_W = TAB_W + 28
 const LENS_H = TAB_H + 24
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
+const SELECT_SHRINK = 0.2            // the selection capsule under the lens pulls in by this much when the lens is held
 const MAGNIFY = 0.06                // how much the lifted lens enlarges what is under it
 const STRETCH_PER_PX_S = 1 / 2400   // stretch gained per px/s of lens speed
 const STRETCH_MAX = 0.26
@@ -113,7 +114,8 @@ export function GlassNav() {
   const barPageRef = useRef<HTMLDivElement>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const lensRefractRef = useRef<HTMLDivElement>(null)
-  const lensFillRef = useRef<HTMLDivElement>(null)
+  const selRef = useRef<HTMLDivElement>(null)
+  const spaceSelRef = useRef<HTMLDivElement>(null)
   const spaceRef = useRef<HTMLDivElement>(null)
   const lensPageRef = useRef<HTMLDivElement>(null)
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
@@ -176,7 +178,12 @@ export function GlassNav() {
         refract.style.opacity = String(clamp01(l * 1.5))
       }
     }
-    if (lensFillRef.current) lensFillRef.current.style.opacity = String(1 - l)
+    // the selection capsule is part of the bar, not of the lens. it rides under the lens and pulls in as
+    // the lens lifts, so through the glass you see a smaller capsule inside a larger lens. the clone mode
+    // keeps a second copy inside the lens for its filter to bend.
+    const sel = `translate3d(${p.x - TAB_W / 2}px,${PAD}px,0) scale(${1 - SELECT_SHRINK * l})`
+    if (selRef.current) selRef.current.style.transform = sel
+    if (spaceSelRef.current) spaceSelRef.current.style.transform = sel
     linkRefs.current.forEach((a, i) => {
       if (a) a.style.opacity = String(0.5 + 0.5 * clamp01(1 - Math.abs(p.x - centre(i)) / TAB_W))
     })
@@ -391,6 +398,7 @@ export function GlassNav() {
           {!native && <div ref={barPageRef} className={s.mirror} />}
         </div>
         <div className={s.sheen} aria-hidden="true" />
+        <div ref={selRef} className={s.sel} style={{ width: TAB_W, height: TAB_H, transform: lensInit.transform }} aria-hidden="true" />
 
         <ul className={s.tabs}>
           {TABS.map((t, i) => (
@@ -413,18 +421,18 @@ export function GlassNav() {
           ))}
         </ul>
 
-        {/* the lens. flat fill at rest; when lifted, its own bent copy of the page, the bar and the labels */}
+        {/* the lens. invisible at rest, where the selection capsule alone marks the tab; when lifted, its own bent copy of the page, the bar and the labels */}
         <div ref={lensRef} className={s.lens} style={lensInit} aria-hidden="true">
           <div ref={lensRefractRef} className={`${s.lensRefract} ${native ? s.native : ''}`} style={{ width: LENS_W, height: LENS_H, ...lensFilter }} inert>
             {!native && <div ref={spaceRef} className={s.space} style={{ width: BAR_W, height: BAR_H }}>
               <div className={s.spacePage}><div ref={lensPageRef} className={s.mirror} /></div>
               <div className={s.spaceTint} />
+              <div ref={spaceSelRef} className={s.sel} style={{ width: TAB_W, height: TAB_H }} />
               <div className={s.spaceLabels}>
                 {TABS.map(t => <span key={t.href} style={{ width: TAB_W, height: TAB_H }}>{t.label}</span>)}
               </div>
             </div>}
           </div>
-          <div ref={lensFillRef} className={s.lensFill} />
           <div className={s.lensRim} />
         </div>
       </nav>
