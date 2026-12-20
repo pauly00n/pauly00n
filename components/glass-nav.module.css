@@ -48,20 +48,26 @@
 .lensRefract { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; opacity: 0; background: #0a0a0a; will-change: transform; }
 .space { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 /* inside the lens the page is softened and dimmed less than under the bar: clearer glass, labels still on top */
-/* inside the lens the page is sharp: clear glass. only the rim bends it. */
-.spacePage { position: absolute; inset: -40px; }
+/* clone mode: the page as the lens sees it. it is blurred as much as the bar blurs it, because the lens looks
+   at the page through the bar; without this, page text shows sharp inside the lens and fights the label. */
+.spacePage { position: absolute; inset: -40px; filter: blur(4px); }
 .spacePage .mirror { left: 40px; top: 40px; }
-/* the bar's own body as seen through the lens, a little lighter than outside it, and only where the bar is,
-   so the lens rim visibly bends the bar's edge */
-.spaceTint { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13)), rgba(10, 10, 10, .25); }
-.spaceLabels { position: absolute; inset: 0; display: flex; padding: var(--pad); }
-.spaceLabels span {
+/* clone mode: the bar's own body as the lens sees it. it carries the same edge light and shadow as the real
+   bar, so when it is shrunk its rounded end and its edges are visible inside the glass and bend at the rim */
+.spaceBar {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .1)), rgba(10, 10, 10, .42);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 14px -5px rgba(255, 255, 255, .2), 0 8px 24px rgba(0, 0, 0, .45);
+}
+/* the lens at rest: a flat fill on the current tab */
+.lensFill { position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
+/* the lens's own labels, laid out exactly like the bar's and moved to line up with them */
+.lensLabels { position: absolute; left: 0; top: 0; display: flex; padding: var(--pad); opacity: 0; }
+.lensLabels span {
   display: flex; align-items: center; justify-content: center; color: #fff;
   font-family: var(--font-active), system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
-/* the selection capsule: marks the current tab, sits under the labels and under the lens */
-.sel { position: absolute; left: 0; top: 0; border-radius: 999px; pointer-events: none; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
 .lensRim {
   position: absolute; inset: 0; border-radius: inherit; opacity: var(--lift);
   /* a hairline and a faint top light. the bright part of the rim is the refraction itself, not a painted ring */

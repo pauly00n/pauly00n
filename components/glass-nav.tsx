@@ -17,7 +17,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { buildGlassMaps, type GlassMaps } from '@/lib/liquid-glass'
+import { buildGlassMaps, buildRampMap, type GlassMaps } from '@/lib/liquid-glass'
 import s from './glass-nav.module.css'
 
 const TABS = [
@@ -48,8 +48,10 @@ const LENS_W = TAB_W + 28
 const LENS_H = TAB_H + 24
 const LIFT_SX = LENS_W / TAB_W - 1
 const LIFT_SY = LENS_H / TAB_H - 1
-const SELECT_SHRINK = 0.2            // the selection capsule under the lens pulls in by this much when the lens is held
-const MAGNIFY = 0.06                // how much the lifted lens enlarges what is under it
+const SHRINK = 0.2                  // seen through the held lens, the bar and the page under it are this much smaller
+// native mode only: the refracting layer reaches this far past the lens on every side, so that
+// shrinking the backdrop has real pixels to pull in from outside the lens
+const MARGIN = 26
 const STRETCH_PER_PX_S = 1 / 2400   // stretch gained per px/s of lens speed
 const STRETCH_MAX = 0.26
 const RUBBER = 0.22                 // how far the lens follows past either end
@@ -68,18 +70,29 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const rubber = (x: number) =>
   x < X_MIN ? X_MIN - (X_MIN - x) * RUBBER : x > X_MAX ? X_MAX + (x - X_MAX) * RUBBER : x
 
-function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0 }: {
+function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0, ramp, margin = 0 }: {
   id: string; maps: GlassMaps; blur: number; specular: number; saturation: number
+  /** native lens only: a ramp map. when given, the backdrop is first shrunk about its centre (scale set per frame) */
+  ramp?: string
+  /** native lens only: the filtered element is this much larger than the glass on every side */
+  margin?: number
   /** colour fringing at the rim: red, green and blue are bent by slightly different amounts, like real glass */
   fringe?: number
 }) {
   // colour matrices that keep one channel and the alpha
   const only = (c: 0 | 1 | 2) => ['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'][c]
   // x, y, width, height on feImage are required: safari only places the map when they are set
-  const at = { x: 0, y: 0, width: maps.w, height: maps.h, preserveAspectRatio: 'none' as const }
+  const at = { x: margin, y: margin, width: maps.w, height: maps.h, preserveAspectRatio: 'none' as const, 'data-map': 'rim' }
+  const source = ramp ? 'shrunk' : 'SourceGraphic'
   return (
     <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blurred" />
+      {ramp && (
+        <>
+          <feImage href={ramp} xlinkHref={ramp} x={0} y={0} width={maps.w + margin * 2} height={maps.h + margin * 2} preserveAspectRatio="none" data-map="ramp" result="ramp" />
+          <feDisplacementMap in="SourceGraphic" in2="ramp" scale={0} xChannelSelector="R" yChannelSelector="G" data-map="shrink" result="shrunk" />
+        </>
+      )}
+      <feGaussianBlur in={source} stdDeviation={blur} result="blurred" />
       <feImage href={maps.disp} xlinkHref={maps.disp} {...at} result="disp" />
       {fringe > 0 ? (
         <>
@@ -114,13 +127,13 @@ export function GlassNav() {
   const barPageRef = useRef<HTMLDivElement>(null)
   const lensRef = useRef<HTMLDivElement>(null)
   const lensRefractRef = useRef<HTMLDivElement>(null)
-  const selRef = useRef<HTMLDivElement>(null)
-  const spaceSelRef = useRef<HTMLDivElement>(null)
+  const lensFillRef = useRef<HTMLDivElement>(null)
+  const lensLabelsRef = useRef<HTMLDivElement>(null)
   const spaceRef = useRef<HTMLDivElement>(null)
   const lensPageRef = useRef<HTMLDivElement>(null)
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
 
-  const [maps, setMaps] = useState<{ bar: GlassMaps; lens: GlassMaps } | null>(null)
+  const [maps, setMaps] = useState<{ bar: GlassMaps; lens: GlassMaps; ramp: string } | null>(null)
   const [mode, setMode] = useState<Mode | null>(null)
   const modeRef = useRef<Mode | null>(null)
   const lensMapSize = useRef('')
@@ -149,43 +162,49 @@ export function GlassNav() {
     lens.style.height = `${h}px`
     lens.style.transform = `translate3d(${p.x - w / 2}px,${BAR_H / 2 - h / 2}px,0)`
     lens.style.setProperty('--lift', String(l))
-    // the refracting layer is always laid out at the full lifted size, which is the size its map was
-    // built for, and fitted to the lens. fully lifted the fit is exact. its contents are laid out in the
-    // bar's own coordinates, un-fitted so they keep their shape, then enlarged a little about the centre.
     const refract = lensRefractRef.current
+    const fade = String(clamp01(l * 1.5))
+    // through the held lens everything under it looks smaller by SHRINK: the bar pulls in from the lens's
+    // edge and its rounded end shows inside the glass.
     if (modeRef.current === 'native') {
-      // a backdrop cannot be scaled without blanking it, so the refracting layer takes the lens's real
-      // size and the map inside the filter is stretched to match. fully lifted the fit is exact.
-      if (refract) {
-        refract.style.width = `${w}px`
-        refract.style.height = `${h}px`
-        refract.style.opacity = String(clamp01(l * 1.5))
+      // a backdrop cannot be scaled, so the filter does the shrinking: it first displaces the backdrop
+      // by a ramp map, then bends the rim. the refracting layer is larger than the lens by MARGIN so the
+      // shrink has real pixels to pull in, and the lens clips it. the maps are stretched to the lens's
+      // real size each frame; fully lifted the fit is exact.
+      const key = `${w.toFixed(1)}x${h.toFixed(1)}@${l.toFixed(3)}`
+      if (key !== lensMapSize.current) {
+        lensMapSize.current = key
+        const W = w + MARGIN * 2, H = h + MARGIN * 2
+        if (refract) { refract.style.width = `${W}px`; refract.style.height = `${H}px` }
+        const f = document.getElementById('lg-lens')
+        f?.querySelectorAll('[data-map=rim]').forEach(n => { n.setAttribute('width', w.toFixed(1)); n.setAttribute('height', h.toFixed(1)) })
+        f?.querySelectorAll('[data-map=ramp]').forEach(n => { n.setAttribute('width', W.toFixed(1)); n.setAttribute('height', H.toFixed(1)) })
+        // sampling from (1 / (1 - k) - 1) of the offset further out shrinks the picture to (1 - k)
+        f?.querySelectorAll('[data-map=shrink]').forEach(n => n.setAttribute('scale', ((1 / (1 - SHRINK * l) - 1) * W).toFixed(2)))
       }
-      const size = `${w.toFixed(1)}x${h.toFixed(1)}`
-      if (size !== lensMapSize.current) {
-        lensMapSize.current = size
-        document.querySelectorAll('#lg-lens feImage').forEach(img => {
-          img.setAttribute('width', w.toFixed(1)); img.setAttribute('height', h.toFixed(1))
-        })
-      }
+      if (refract) refract.style.opacity = fade
     } else if (space) {
+      // the clone is real dom, so it is simply scaled. the refracting layer is laid out at the full lifted
+      // size, which its map was built for, and fitted to the lens; its contents are in the bar's own
+      // coordinates, un-fitted so they keep their shape, then shrunk about the lens's centre.
       const fx = w / LENS_W, fy = h / LENS_H
-      const m = 1 + MAGNIFY * l
+      const m = 1 - SHRINK * l
       space.style.transform =
         `translate(${LENS_W / 2}px,${LENS_H / 2}px) scale(${m / fx},${m / fy}) translate(${-p.x}px,${-BAR_H / 2}px)`
-      if (refract) {
-        refract.style.transform = `scale(${fx},${fy})`
-        refract.style.opacity = String(clamp01(l * 1.5))
-      }
+      if (refract) { refract.style.transform = `scale(${fx},${fy})`; refract.style.opacity = fade }
     }
-    // the selection capsule is part of the bar, not of the lens. it rides under the lens and pulls in as
-    // the lens lifts, so through the glass you see a smaller capsule inside a larger lens. the clone mode
-    // keeps a second copy inside the lens for its filter to bend.
-    const sel = `translate3d(${p.x - TAB_W / 2}px,${PAD}px,0) scale(${1 - SELECT_SHRINK * l})`
-    if (selRef.current) selRef.current.style.transform = sel
-    if (spaceSelRef.current) spaceSelRef.current.style.transform = sel
+    // the lens is the selection. at rest it is a flat fill on the current tab; lifted, the fill is gone.
+    if (lensFillRef.current) lensFillRef.current.style.opacity = String(1 - l)
+    // labels are not shrunk. the lens carries its own crisp copy, lined up with the real ones, and the
+    // real label under a lifted lens steps back so the two never show at once at different sizes.
+    if (lensLabelsRef.current) {
+      lensLabelsRef.current.style.transform = `translate(${w / 2 - p.x}px,${h / 2 - BAR_H / 2}px)`
+      lensLabelsRef.current.style.opacity = String(l)
+    }
     linkRefs.current.forEach((a, i) => {
-      if (a) a.style.opacity = String(0.5 + 0.5 * clamp01(1 - Math.abs(p.x - centre(i)) / TAB_W))
+      if (!a) return
+      const near = clamp01(1 - Math.abs(p.x - centre(i)) / TAB_W)
+      a.style.opacity = String((0.5 + 0.5 * near) * (1 - l * clamp01(near * 1.6)))
     })
   }, [])
 
@@ -239,7 +258,7 @@ export function GlassNav() {
     const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
     const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 16, thickness: 28, ior: 1.7, rim: 0.7 })
-    if (bar && lens) setMaps({ bar, lens })
+    if (bar && lens) setMaps({ bar, lens, ramp: buildRampMap(LENS_W + MARGIN * 2, LENS_H + MARGIN * 2) })
     const m = detectMode()
     modeRef.current = m
     setMode(m)
@@ -316,7 +335,7 @@ export function GlassNav() {
   }, [pathname, mode])
 
   // re-apply once the mode is known: the two modes lay the lens out differently
-  useEffect(() => { if (mode) apply() }, [mode, apply])
+  useEffect(() => { if (mode && maps) { lensMapSize.current = ''; apply() } }, [mode, maps, apply])
 
   // pointer: press lifts, drag follows, release drops and goes
   const localX = (e: React.PointerEvent) => e.clientX - (barRef.current?.getBoundingClientRect().left ?? 0)
@@ -379,7 +398,8 @@ export function GlassNav() {
       <svg aria-hidden="true" width="0" height="0" className={s.defs}>
         <defs>
           {maps && <GlassFilter id="lg-bar" maps={maps.bar} blur={4} specular={0.5} saturation={4} />}
-          {maps && <GlassFilter id="lg-lens" maps={maps.lens} blur={0} specular={0.32} saturation={2} fringe={0.06} />}
+          {maps && mode && <GlassFilter key={mode} id="lg-lens" maps={maps.lens} blur={0} specular={0.32} saturation={2} fringe={0.06}
+            ramp={native ? maps.ramp : undefined} margin={native ? MARGIN : 0} />}
         </defs>
       </svg>
 
@@ -398,7 +418,6 @@ export function GlassNav() {
           {!native && <div ref={barPageRef} className={s.mirror} />}
         </div>
         <div className={s.sheen} aria-hidden="true" />
-        <div ref={selRef} className={s.sel} style={{ width: TAB_W, height: TAB_H, transform: lensInit.transform }} aria-hidden="true" />
 
         <ul className={s.tabs}>
           {TABS.map((t, i) => (
@@ -421,17 +440,19 @@ export function GlassNav() {
           ))}
         </ul>
 
-        {/* the lens. invisible at rest, where the selection capsule alone marks the tab; when lifted, its own bent copy of the page, the bar and the labels */}
+        {/* the lens is the selection. a flat fill at rest; lifted, clear glass that shows the bar and the page
+            under it smaller, bends them at the rim, and carries crisp labels of its own */}
         <div ref={lensRef} className={s.lens} style={lensInit} aria-hidden="true">
-          <div ref={lensRefractRef} className={`${s.lensRefract} ${native ? s.native : ''}`} style={{ width: LENS_W, height: LENS_H, ...lensFilter }} inert>
+          <div ref={lensRefractRef} className={`${s.lensRefract} ${native ? s.native : ''}`}
+            style={native ? { left: -MARGIN, top: -MARGIN, ...lensFilter } : { width: LENS_W, height: LENS_H, ...lensFilter }} inert>
             {!native && <div ref={spaceRef} className={s.space} style={{ width: BAR_W, height: BAR_H }}>
               <div className={s.spacePage}><div ref={lensPageRef} className={s.mirror} /></div>
-              <div className={s.spaceTint} />
-              <div ref={spaceSelRef} className={s.sel} style={{ width: TAB_W, height: TAB_H }} />
-              <div className={s.spaceLabels}>
-                {TABS.map(t => <span key={t.href} style={{ width: TAB_W, height: TAB_H }}>{t.label}</span>)}
-              </div>
+              <div className={s.spaceBar} />
             </div>}
+          </div>
+          <div ref={lensFillRef} className={s.lensFill} />
+          <div ref={lensLabelsRef} className={s.lensLabels} style={{ width: BAR_W, height: BAR_H }}>
+            {TABS.map(t => <span key={t.href} style={{ width: TAB_W, height: TAB_H }}>{t.label}</span>)}
           </div>
           <div className={s.lensRim} />
         </div>

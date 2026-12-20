@@ -80,3 +80,21 @@ export function buildGlassMaps(w: number, h: number, spec: GlassSpec): GlassMaps
     scale: maxDisp,
   }
 }
+
+// a linear ramp for feDisplacementMap: red rises left to right, green top to bottom, neutral at the centre,
+// both measured against the image's width. displacing by it with scale s samples each pixel from
+// s * (offset from centre) / width further out, which shrinks the picture about its centre.
+// that is how the lens makes a real backdrop look smaller: a backdrop cannot be scaled directly.
+export function buildRampMap(w: number, h: number): string {
+  if (typeof document === 'undefined') return ''
+  const d = new Uint8ClampedArray(w * h * 4)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4
+      d[i] = 127.5 + (255 * (x + 0.5 - w / 2)) / w
+      d[i + 1] = 127.5 + (255 * (y + 0.5 - h / 2)) / w
+      d[i + 3] = 255
+    }
+  }
+  return toUrl(w, h, d)
+}
