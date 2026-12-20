@@ -17,6 +17,10 @@
   .site section { margin-top: 40px; }
   .site h2 { margin-bottom: 8px; }
   .site section > p, .site section > ul { font-size: 0.94em; }
+  /* everything is centred on a phone. the hanging indent for icon rows is a left-aligned idea, so it is off. */
+  .site main { text-align: center; }
+  .site .marked li { padding-left: 0; text-indent: 0; }
+  .site p { text-wrap: balance; }
 }
 
 .col { width: 640px; max-width: 100%; margin: 0 auto; }
