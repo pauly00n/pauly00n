@@ -35,7 +35,6 @@ export const jsonLd = [
     jobTitle: site.role,
     worksFor: { '@type': 'Organization', name: 'Numenor AI', url: 'https://numenor.ai/' },
     affiliation: { '@type': 'CollegeOrUniversity', name: 'Stanford University' },
-    address: { '@type': 'PostalAddress', addressLocality: 'Menlo Park', addressRegion: 'CA' },
     sameAs: ['https://github.com/pauly00n', 'https://linkedin.com/in/pauljinyoon', 'https://x.com/asian1x'],
     url: 'https://paulyoon.xyz',
   },

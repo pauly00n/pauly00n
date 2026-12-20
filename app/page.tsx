@@ -11,7 +11,7 @@ export default function AboutPage() {
     <main className={s.col}>
       <header className={s.head}>
         <h1>{site.name}</h1>
-        <p className={s.sec}>{site.role}, {site.place}</p>
+        <p className={s.sec}>{site.role}</p>
       </header>
 
       <section id="about">
@@ -32,9 +32,9 @@ export default function AboutPage() {
 
       <section id="previously">
         <h2>previously</h2>
-        <ul className={s.list}>
+        <ul className={`${s.list} ${s.marked}`}>
           {previously.map(({ org, start, end }) => (
-            <li key={org.name}><OrgLink org={org} /><span className={s.sec}>, {start} to {end}</span></li>
+            <li key={org.name}><OrgLink org={org} /><span className={s.sec}>, <span className={s.when}>{start} to {end}</span></span></li>
           ))}
         </ul>
       </section>

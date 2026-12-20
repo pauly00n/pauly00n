@@ -12,7 +12,8 @@ export function OrgLink({ org }: { org: Org }) {
   return (
     <a className={s.org} href={org.url} {...newTab}>
       <Image className={`${s.ico} ${edge}`} src={org.icon} alt="" width={16} height={16} />
-      <span>{org.name}</span>
+      {/* a word joiner: the icon never sits alone at the end of a line, away from the name */}
+      {'\u2060'}<span>{org.name}</span>
     </a>
   )
 }

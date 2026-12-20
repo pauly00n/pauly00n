@@ -3,7 +3,6 @@
 export const site = {
   name: 'Paul Yoon',
   role: 'Software Engineer & Researcher',
-  place: 'Menlo Park, CA',
   description:
     'Fourth year at Stanford studying Computer Science, Mathematics, and Music. Engineer at Numenor AI.',
 }

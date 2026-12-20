@@ -2,6 +2,8 @@
 
 /* the organisation's own mark inside the link, before its name (ericzxchen.com's move) */
 .org { text-decoration: none !important; white-space: nowrap; }
+/* phones: a long name may wrap like ordinary text, so it does not leave a short line before it */
+@media (max-width: 640px) { .org { white-space: normal; } }
 .org span { text-decoration: underline; text-decoration-color: var(--ul); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
 .org:hover span { text-decoration-color: var(--ink); }
 .ico { display: inline-block; width: 1em; height: 1em; object-fit: contain; vertical-align: -0.14em; margin-right: 0.38em; border-radius: 2.5px; }

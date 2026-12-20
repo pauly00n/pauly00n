@@ -11,7 +11,13 @@
   /* the bar sits 38px from the top and is 40px tall. the name starts 74px below the bar. */
   padding: 152px 24px 140px;
 }
-@media (max-width: 640px) { .site { padding: 111px 18px 110px; font-size: 16px; } }
+/* phones: a little more side room, and tighter gaps so less of the first screen is empty */
+@media (max-width: 640px) {
+  .site { padding: 108px 22px 96px; font-size: 16.5px; line-height: 1.65; }
+  .site section { margin-top: 40px; }
+  .site h2 { margin-bottom: 8px; }
+  .site section > p, .site section > ul { font-size: 0.94em; }
+}
 
 .col { width: 640px; max-width: 100%; margin: 0 auto; }
 
@@ -32,4 +38,8 @@
 .site section > p, .site section > ul { font-size: 0.9em; }
 .site p + p { margin-top: 14px; }
 .list li { margin-top: 7px; }
+/* a date range never breaks in the middle: if it does not fit beside the name, all of it moves to the next line */
+.when { white-space: nowrap; }
+/* a row that starts with an icon: a wrapped second line starts under the name, not under the icon */
+.marked li { padding-left: 1.38em; text-indent: -1.38em; }
 .links li { display: block; margin-top: 5px; }

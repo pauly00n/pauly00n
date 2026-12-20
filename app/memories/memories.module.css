@@ -20,11 +20,14 @@
   opacity: 0; transition: opacity .2s ease-out; pointer-events: none;
 }
 .tile:hover figcaption, .tile:focus-within figcaption { opacity: 1; }
-@media (hover: none) { .tile figcaption { opacity: 1; } }
-/* phones: two plain columns, photos at their own shape */
+/* touch screens have no hover, so a caption is always shown there, small */
+@media (hover: none) { .tile figcaption { opacity: 1; font-size: 12px; padding: 22px 10px 8px; } }
+
+/* phones: the hero across the top, then the other eight in even pairs. every tile in a row is the same
+   height, so the page ends on a straight edge. */
 @media (max-width: 700px) {
-  .board { display: block; aspect-ratio: auto; columns: 2; column-gap: var(--gap); }
+  .board { --gap: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); aspect-ratio: auto; }
   .left, .hero, .pair, .lane { display: contents; }
-  .tile { display: block; break-inside: avoid; margin-bottom: var(--gap); }
-  .tile img { height: auto; }
+  .tile { aspect-ratio: 3 / 4; border-radius: 8px; }
+  .hero .tile { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
 }
