@@ -4,11 +4,11 @@
 // side. so the space between any two labels is the same, whatever their lengths. after changing a label or
 // the font, measure the new label and set w = label width + 2 * LABEL_GAP.
 export const LABEL_PX = 13.5
-export const LABEL_GAP = 16
+export const LABEL_GAP = 11.2
 export const TABS: readonly { label: string; href: string; w: number; external: boolean }[] = [
-  { label: 'About', href: '/', w: 71, external: false },              // label is 38.8 wide
-  { label: 'Thoughts', href: '/thoughts', w: 92, external: false },   // 59.9
-  { label: 'Memories', href: '/memories', w: 94, external: false },   // 61.9
+  { label: 'About', href: '/', w: 61, external: false },              // label is 38.8 wide
+  { label: 'Thoughts', href: '/thoughts', w: 82, external: false },   // 59.9
+  { label: 'Memories', href: '/memories', w: 84, external: false },   // 61.9
   // a tab can also be { external: true }: it then opens in a new tab and the lens comes back
 ]
 
