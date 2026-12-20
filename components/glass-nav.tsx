@@ -6,10 +6,13 @@
 // pointer with a spring; it stretches with speed, rubber-bands past the ends, and on
 // release drops onto the nearest tab and goes there.
 //
-// refraction is the old site's lens maths (lib/liquid-glass.ts). it runs as a plain css
-// `filter` on a live clone of the page that sits inside the glass, kept aligned with the
-// real page on scroll. that is the one route that works in safari and chromium alike:
-// safari cannot use an svg filter as a `backdrop-filter`.
+// refraction is the old site's lens maths (lib/liquid-glass.ts), run one of two ways:
+//
+//   native  chromium. the svg filter is a `backdrop-filter`, so the glass bends the real pixels
+//           behind it. the compositor does it; nothing to keep in sync.
+//   clone   safari and firefox, which cannot use an svg filter as a backdrop. the same filter
+//           runs as a plain css `filter` on a live clone of the page that sits inside the glass
+//           and is moved with the real page on scroll.
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -49,6 +52,15 @@ const MAGNIFY = 0.06                // how much the lifted lens enlarges what is
 const STRETCH_PER_PX_S = 1 / 2400   // stretch gained per px/s of lens speed
 const STRETCH_MAX = 0.26
 const RUBBER = 0.22                 // how far the lens follows past either end
+
+type Mode = 'native' | 'clone'
+// there is no reliable feature test for "svg filter as backdrop-filter", so this names the one engine
+// that has it. every browser on ios is webkit, whatever it calls itself.
+function detectMode(): Mode {
+  const ua = navigator.userAgent
+  const ios = /iPhone|iPad|iPod|CriOS|FxiOS|EdgiOS/.test(ua)
+  return !ios && /Chrom(e|ium)\//.test(ua) ? 'native' : 'clone'
+}
 
 const activeFrom = (path: string) => (path.startsWith('/memories') ? 1 : 0)
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
@@ -107,6 +119,9 @@ export function GlassNav() {
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
 
   const [maps, setMaps] = useState<{ bar: GlassMaps; lens: GlassMaps } | null>(null)
+  const [mode, setMode] = useState<Mode | null>(null)
+  const modeRef = useRef<Mode | null>(null)
+  const lensMapSize = useRef('')
 
   // spring state lives outside react: it changes every frame and must not re-render
   const st = useRef({
@@ -124,7 +139,7 @@ export function GlassNav() {
   const apply = useCallback(() => {
     const p = st.current
     const lens = lensRef.current, space = spaceRef.current
-    if (!lens || !space) return
+    if (!lens) return
     const l = clamp01(p.lift)
     // the lens changes its real width and height, never a scale: a scaled pill has squashed ends
     const w = TAB_W * p.sx, h = TAB_H * p.sy
@@ -135,13 +150,31 @@ export function GlassNav() {
     // the refracting layer is always laid out at the full lifted size, which is the size its map was
     // built for, and fitted to the lens. fully lifted the fit is exact. its contents are laid out in the
     // bar's own coordinates, un-fitted so they keep their shape, then enlarged a little about the centre.
-    const fx = w / LENS_W, fy = h / LENS_H
-    const m = 1 + MAGNIFY * l
-    space.style.transform =
-      `translate(${LENS_W / 2}px,${LENS_H / 2}px) scale(${m / fx},${m / fy}) translate(${-p.x}px,${-BAR_H / 2}px)`
-    if (lensRefractRef.current) {
-      lensRefractRef.current.style.transform = `scale(${fx},${fy})`
-      lensRefractRef.current.style.opacity = String(clamp01(l * 1.5))
+    const refract = lensRefractRef.current
+    if (modeRef.current === 'native') {
+      // a backdrop cannot be scaled without blanking it, so the refracting layer takes the lens's real
+      // size and the map inside the filter is stretched to match. fully lifted the fit is exact.
+      if (refract) {
+        refract.style.width = `${w}px`
+        refract.style.height = `${h}px`
+        refract.style.opacity = String(clamp01(l * 1.5))
+      }
+      const size = `${w.toFixed(1)}x${h.toFixed(1)}`
+      if (size !== lensMapSize.current) {
+        lensMapSize.current = size
+        document.querySelectorAll('#lg-lens feImage').forEach(img => {
+          img.setAttribute('width', w.toFixed(1)); img.setAttribute('height', h.toFixed(1))
+        })
+      }
+    } else if (space) {
+      const fx = w / LENS_W, fy = h / LENS_H
+      const m = 1 + MAGNIFY * l
+      space.style.transform =
+        `translate(${LENS_W / 2}px,${LENS_H / 2}px) scale(${m / fx},${m / fy}) translate(${-p.x}px,${-BAR_H / 2}px)`
+      if (refract) {
+        refract.style.transform = `scale(${fx},${fy})`
+        refract.style.opacity = String(clamp01(l * 1.5))
+      }
     }
     if (lensFillRef.current) lensFillRef.current.style.opacity = String(1 - l)
     linkRefs.current.forEach((a, i) => {
@@ -200,6 +233,9 @@ export function GlassNav() {
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
     const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 16, thickness: 28, ior: 1.7, rim: 0.7 })
     if (bar && lens) setMaps({ bar, lens })
+    const m = detectMode()
+    modeRef.current = m
+    setMode(m)
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const on = () => { st.current.still = mq.matches }
     on()
@@ -219,6 +255,7 @@ export function GlassNav() {
   // the clone. everything inside [data-glass-source] is copied into the bar and into the
   // lens, and moved with the page on scroll so each piece of glass shows exactly what is behind it.
   useEffect(() => {
+    if (mode !== 'clone') return
     const src = document.querySelector<HTMLElement>('[data-glass-source]')
     const bar = barRef.current
     const holders = [barPageRef.current, lensPageRef.current].filter(Boolean) as HTMLDivElement[]
@@ -269,7 +306,10 @@ export function GlassNav() {
       window.removeEventListener('scroll', sync)
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [pathname])
+  }, [pathname, mode])
+
+  // re-apply once the mode is known: the two modes lay the lens out differently
+  useEffect(() => { if (mode) apply() }, [mode, apply])
 
   // pointer: press lifts, drag follows, release drops and goes
   const localX = (e: React.PointerEvent) => e.clientX - (barRef.current?.getBoundingClientRect().left ?? 0)
@@ -319,15 +359,20 @@ export function GlassNav() {
     if (e.nativeEvent.isTrusted && e.detail > 0 && e.button === 0 && !modified) e.preventDefault()
   }
 
-  const barFilter = maps ? { filter: 'url(#lg-bar)' } : undefined
-  const lensFilter = maps ? { filter: 'url(#lg-lens)' } : undefined
+  const native = mode === 'native'
+  const glass = (id: string): React.CSSProperties | undefined =>
+    !maps || !mode ? undefined
+      : native ? { backdropFilter: `url(#${id})`, WebkitBackdropFilter: `url(#${id})` }
+      : { filter: `url(#${id})` }
+  const barFilter = glass('lg-bar')
+  const lensFilter = glass('lg-lens')
 
   return (
     <header className={s.wrap}>
       <svg aria-hidden="true" width="0" height="0" className={s.defs}>
         <defs>
           {maps && <GlassFilter id="lg-bar" maps={maps.bar} blur={4} specular={0.5} saturation={4} />}
-          {maps && <GlassFilter id="lg-lens" maps={maps.lens} blur={0} specular={0.32} saturation={2} fringe={0.1} />}
+          {maps && <GlassFilter id="lg-lens" maps={maps.lens} blur={0} specular={0.32} saturation={2} fringe={0.06} />}
         </defs>
       </svg>
 
@@ -342,8 +387,8 @@ export function GlassNav() {
         onPointerCancel={onCancel}
       >
         {/* the bar's glass: the page clone, bent */}
-        <div className={s.refract} style={barFilter} aria-hidden="true" inert>
-          <div ref={barPageRef} className={s.mirror} />
+        <div className={`${s.refract} ${native ? s.native : ''}`} style={barFilter} aria-hidden="true" inert>
+          {!native && <div ref={barPageRef} className={s.mirror} />}
         </div>
         <div className={s.sheen} aria-hidden="true" />
 
@@ -370,14 +415,14 @@ export function GlassNav() {
 
         {/* the lens. flat fill at rest; when lifted, its own bent copy of the page, the bar and the labels */}
         <div ref={lensRef} className={s.lens} style={lensInit} aria-hidden="true">
-          <div ref={lensRefractRef} className={s.lensRefract} style={{ width: LENS_W, height: LENS_H, ...lensFilter }} inert>
-            <div ref={spaceRef} className={s.space} style={{ width: BAR_W, height: BAR_H }}>
+          <div ref={lensRefractRef} className={`${s.lensRefract} ${native ? s.native : ''}`} style={{ width: LENS_W, height: LENS_H, ...lensFilter }} inert>
+            {!native && <div ref={spaceRef} className={s.space} style={{ width: BAR_W, height: BAR_H }}>
               <div className={s.spacePage}><div ref={lensPageRef} className={s.mirror} /></div>
               <div className={s.spaceTint} />
               <div className={s.spaceLabels}>
                 {TABS.map(t => <span key={t.href} style={{ width: TAB_W, height: TAB_H }}>{t.label}</span>)}
               </div>
-            </div>
+            </div>}
           </div>
           <div ref={lensFillRef} className={s.lensFill} />
           <div className={s.lensRim} />
