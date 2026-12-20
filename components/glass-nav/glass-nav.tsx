@@ -1,8 +1,9 @@
 'use client'
 
-// the top bar: About, Memories, Resume. a bar of glass that bends the page scrolling under it,
+// the top bar: About, Thoughts, Memories. a bar of glass that bends the page scrolling under it,
 // with a lens that marks the current tab. press and the lens lifts into clear glass; drag and it
 // follows; let go and it drops on the nearest tab and takes you there.
+// on an article there is also a round glass back button, in the same row, at the left edge of the text.
 //
 // this file is only the markup. the rest is split up beside it:
 //   config.ts          every size and feel number
@@ -18,7 +19,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { buildGlassMaps, buildRampMap, type GlassMaps } from '@/lib/glass-maps'
 import {
   TABS, TAB_W, TAB_H, PAD, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK_TAPER,
-  BAR_GLASS, LENS_GLASS, BAR_LOOK, LENS_LOOK, centre, tabForPath, detectMode, type Mode,
+  BAR_GLASS, LENS_GLASS, BAR_LOOK, LENS_LOOK, centre, tabForPath, backFor, detectMode, type Mode,
 } from './config'
 import { GlassFilter, type Ramps } from './filter'
 import { useLens } from './use-lens'
@@ -26,11 +27,12 @@ import { usePageClone } from './use-page-clone'
 import type { Parts } from './paint'
 import s from './glass-nav.module.css'
 
-type Glass = { mode: Mode; bar: GlassMaps; lens: GlassMaps; ramp: Ramps }
+type Glass = { mode: Mode; bar: GlassMaps; lens: GlassMaps; back: GlassMaps; ramp: Ramps }
 
 export function GlassNav() {
   const pathname = usePathname()
   const active = tabForPath(pathname)
+  const backTo = backFor(pathname)
   const parts = useRef<Parts>({ links: [], pages: [] })
 
   // built once in the browser: which mode this browser gets, and the maps the filters read
@@ -38,10 +40,11 @@ export function GlassNav() {
   useEffect(() => {
     const bar = buildGlassMaps(BAR_W, BAR_H, BAR_GLASS)
     const lens = buildGlassMaps(LENS_W, LENS_H, LENS_GLASS)
+    const back = buildGlassMaps(BAR_H, BAR_H, BAR_GLASS)   // the back button: a circle as tall as the bar
     // the shrink maps, at twice the size for a clean edge: one that fades at both ends of the lens, and one each
     // for the bar's two ends, where only the inner end fades
     const ramp = (ends: 'both' | 'left' | 'right') => buildRampMap((LENS_W + MARGIN * 2) * 2, (LENS_H + MARGIN * 2) * 2, MARGIN * 2, SHRINK_TAPER * 2, ends)
-    if (bar && lens) setGlass({ mode: detectMode(), bar, lens, ramp: { both: ramp('both'), left: ramp('left'), right: ramp('right') } })
+    if (bar && lens && back) setGlass({ mode: detectMode(), bar, lens, back, ramp: { both: ramp('both'), left: ramp('left'), right: ramp('right') } })
   }, [])
   const mode = glass?.mode ?? null
   const native = mode === 'native'
@@ -65,12 +68,26 @@ export function GlassNav() {
       <svg aria-hidden="true" width="0" height="0" className={s.defs}>
         <defs>
           {glass && <GlassFilter id="lg-bar" maps={glass.bar} {...BAR_LOOK} />}
+          {glass && <GlassFilter id="lg-back" maps={glass.back} {...BAR_LOOK} />}
           {glass && <GlassFilter key={glass.mode} id="lg-lens" maps={glass.lens} {...LENS_LOOK}
             ramp={native ? glass.ramp : undefined} margin={native ? MARGIN : 0} />}
         </defs>
       </svg>
 
-      <nav ref={el => { parts.current.bar = el }} aria-label="Primary" className={s.bar} style={sizes} {...lens.bar}>
+      {/* the back button. it is the same glass as the bar, and only exists on pages that have somewhere to go back to */}
+      {backTo && (
+        <Link href={backTo} className={s.back} style={{ width: BAR_H, height: BAR_H }} aria-label="Back" data-glass-origin="">
+          <div className={`${s.refract} ${native ? s.native : ''}`} style={glassStyle('lg-back')} aria-hidden="true" inert>
+            {!native && <div ref={el => { parts.current.pages[2] = el }} className={s.mirror} />}
+          </div>
+          <div className={s.sheen} aria-hidden="true" />
+          <svg className={s.backIcon} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M9.75 3.5 5.25 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      )}
+
+      <nav ref={el => { parts.current.bar = el }} aria-label="Primary" className={s.bar} style={sizes} data-glass-origin="" {...lens.bar}>
         {/* the bar's glass, then a faint surface over it */}
         <div className={`${s.refract} ${native ? s.native : ''}`} style={glassStyle('lg-bar')} aria-hidden="true" inert>
           {!native && <div ref={el => { parts.current.pages[0] = el }} className={s.mirror} />}

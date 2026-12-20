@@ -2,32 +2,33 @@
 
 export const TABS = [
   { label: 'About', href: '/', external: false },
+  { label: 'Thoughts', href: '/thoughts', external: false },
   { label: 'Memories', href: '/memories', external: false },
-  { label: 'Resume', href: '/resume.pdf', external: true },   // external: opens in a new tab
-] as const
+  // a tab can also be { external: true }: it then opens in a new tab and the lens comes back
+] as readonly { label: string; href: string; external: boolean }[]
 
 // ---- size, in css px. every tab is the same width, so the lens never has to change size mid-drag.
-export const TAB_W = 90
+export const TAB_W = 72
 export const TAB_H = 33
 export const PAD = 3.5                                  // gap between the tabs and the bar's edge
 export const BAR_W = PAD * 2 + TAB_W * TABS.length
 export const BAR_H = TAB_H + PAD * 2
-export const LENS_W = TAB_W + 21                        // the lens when held: a pill this big
+export const LENS_W = TAB_W + 17                        // the lens when held: a pill this big
 export const LENS_H = TAB_H + 21
 export const MARGIN = 26                                // native mode: how far the lens's glass reaches past the lens
 
 // ---- glass. see lib/glass-maps.ts for what each field means.
 export const BAR_GLASS = { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3, res: 2 }
 // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label over
-export const LENS_GLASS = { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7, res: 2, maxBend: 11 }
+export const LENS_GLASS = { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7, res: 2, maxBend: 10 }
 export const BAR_LOOK = { blur: 4, specular: 0.5, saturation: 4 }
-export const LENS_LOOK = { blur: 0, specular: 0.32, saturation: 2, fringe: 0.03 }
+export const LENS_LOOK = { blur: 0, specular: 0.32, saturation: 2, fringe: 0.10 }
 export const SHRINK = 0.15                              // through the held lens, things look this much smaller
 // the bar's thinning fades out over this many px before each end of the lens, so its edge glides back out
 // to meet the real bar. longer is gentler.
 export const SHRINK_TAPER = 22
 // a hair of blur before the shrink, px. shrinking skips pixels, which leaves grain on photos; this evens it out. 0 is off.
-export const SHRINK_BLUR = 0.25
+export const SHRINK_BLUR = 0.35
 
 // ---- feel. a spring is [stiffness, damping]. more damping means less bounce.
 export type Spring = readonly [number, number]
@@ -58,7 +59,9 @@ export const tugFor = (x: number) => {
 }
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 /** which tab a url belongs to */
-export const tabForPath = (path: string) => (path.startsWith('/memories') ? 1 : 0)
+export const tabForPath = (path: string) => Math.max(0, TABS.findIndex(t => t.href !== '/' && (path === t.href || path.startsWith(t.href + '/'))))
+/** the page a back button on this url goes to: an article goes back to its list. null means no back button. */
+export const backFor = (path: string) => (/^\/thoughts\/.+/.test(path) ? '/thoughts' : null)
 
 // ---- how the glass is drawn
 // native: chromium. the filter is a backdrop-filter, so the glass bends the real pixels behind it.

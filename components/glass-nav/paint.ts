@@ -15,7 +15,7 @@ export type Parts = {
   fill?: HTMLElement | null          // the lens's flat look at rest
   labels?: HTMLElement | null        // the lens's own copy of the tab labels
   links: (HTMLAnchorElement | null)[]   // the real tab links
-  pages: (HTMLElement | null)[]      // clone mode: the two holders the page is copied into (bar, lens)
+  pages: (HTMLElement | null)[]      // clone mode: the holders the page is copied into (bar, lens, back button)
 }
 
 /** what paint remembers between frames, so it can skip work that would change nothing */

@@ -20,20 +20,21 @@ export function usePageClone(mode: Mode | null, pathname: string, parts: RefObje
     const holders = p.pages.filter(Boolean) as HTMLElement[]
     if (!source || !bar || !holders.length) return
 
-    const rest = { left: 0, top: 0 }                        // where the bar sits when nothing is tugging it
-    const tug = () => parseFloat(bar.style.left) || 0
+    // each copy sits inside a piece of glass, and is lined up from that glass's own corner. the glass is the
+    // nearest [data-glass-origin] above the holder: the bar (for the bar and the lens) or the back button.
+    const origins = holders.map(h => h.closest<HTMLElement>('[data-glass-origin]') ?? bar)
+    const rest = holders.map(() => ({ left: 0, top: 0 }))  // where each glass sits when nothing is tugging it
+    const tug = (el: HTMLElement) => parseFloat(el.style.left) || 0
 
     /** moves the copies to match the page: called on scroll and whenever the bar is tugged */
     const realign = () => {
       // a 2d translate on purpose. a 3d one gives the copy its own layer, and safari then draws it
       // past the filter instead of through it.
-      const t = `translate(${-rest.left - tug()}px,${-rest.top - window.scrollY}px)`
-      for (const h of holders) h.style.transform = t
+      holders.forEach((h, i) => { h.style.transform = `translate(${-rest[i].left - tug(origins[i])}px,${-rest[i].top - window.scrollY}px)` })
     }
-    /** re-reads where the bar is and how wide the page is: called when the window changes size */
+    /** re-reads where each glass is and how wide the page is: called when the window changes size */
     const measure = () => {
-      const r = bar.getBoundingClientRect()
-      rest.left = r.left - tug(); rest.top = r.top
+      origins.forEach((el, i) => { const r = el.getBoundingClientRect(); rest[i] = { left: r.left - tug(el), top: r.top } })
       for (const h of holders) h.style.width = `${document.documentElement.clientWidth}px`
       realign()
     }
