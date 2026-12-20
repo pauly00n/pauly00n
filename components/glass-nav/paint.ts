@@ -8,6 +8,8 @@ import type { Motion } from './springs'
 export type Parts = {
   bar?: HTMLElement | null
   lens?: HTMLElement | null          // the lens itself
+  shadow?: HTMLElement | null        // the lens's shadow, a separate element drawn after it
+  tabs?: HTMLElement | null          // the list of real links
   glass?: HTMLElement | null         // the refracting layer inside the lens
   scene?: HTMLElement | null         // clone mode: the copy of the bar and page inside that layer
   fill?: HTMLElement | null          // the lens's flat look at rest
@@ -35,6 +37,12 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
   lens.style.height = `${h}px`
   lens.style.transform = `translate3d(${m.x - w / 2}px,${BAR_H / 2 - h / 2}px,0)`
   lens.style.setProperty('--lift', String(lift))
+  if (parts.shadow) {
+    parts.shadow.style.width = lens.style.width
+    parts.shadow.style.height = lens.style.height
+    parts.shadow.style.transform = lens.style.transform
+    parts.shadow.style.setProperty('--lift', String(lift))
+  }
 
   // until the mode is known (the first moments after load) neither kind of glass is drawn
   if (mode === 'native') paintNativeGlass(parts, memo, w, h, lift, m.x)
@@ -44,16 +52,21 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
   // the lens is the selection: a flat fill at rest, gone once lifted
   if (fill) fill.style.opacity = String(1 - lift)
 
-  // labels are never shrunk. the lens shows its own crisp copy, lined up with the real ones,
-  // and the real label under a lifted lens fades so the two never show at once.
+  // labels are never shrunk. inside the lens you see the lens's own crisp copy, lined up with the real ones.
+  // the real labels are cut away under the lens, so the glass never bends a second, ghost copy of one.
   if (labels) {
     labels.style.transform = `translate(${w / 2 - m.x}px,${h / 2 - BAR_H / 2}px)`
-    labels.style.opacity = String(lift)
+    labels.style.opacity = '1'
+  }
+  if (parts.tabs) {
+    const x0 = m.x - w / 2, y0 = BAR_H / 2 - h / 2, r = h / 2
+    const pill = `M${x0 + r} ${y0}h${w - h}a${r} ${r} 0 0 1 0 ${h}h${h - w}a${r} ${r} 0 0 1 0 ${-h}z`
+    parts.tabs.style.clipPath = `path(evenodd, "M-99 -99h999v999h-999z ${pill}")`
   }
   parts.links.forEach((a, i) => {
     if (!a) return
     const near = clamp01(1 - Math.abs(m.x - centre(i)) / TAB_W)
-    a.style.opacity = String((0.5 + 0.5 * near) * (1 - lift * clamp01(near * 1.6)))
+    a.style.opacity = String(0.5 + 0.5 * near)
   })
 }
 

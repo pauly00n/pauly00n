@@ -78,7 +78,7 @@ export function GlassNav() {
         <div className={s.sheen} aria-hidden="true" />
 
         {/* the real links */}
-        <ul className={s.tabs}>
+        <ul ref={el => { parts.current.tabs = el }} className={s.tabs}>
           {TABS.map((t, i) => (
             <li key={t.href} style={tabSize}>
               {t.external ? (
@@ -110,6 +110,8 @@ export function GlassNav() {
           </div>
           <div className={s.lensRim} />
         </div>
+        {/* the lens's shadow, drawn after it so the glass does not see it */}
+        <div ref={el => { parts.current.shadow = el }} className={s.lensShadow} style={lensStart} aria-hidden="true" />
       </nav>
     </header>
   )

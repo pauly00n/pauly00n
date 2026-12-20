@@ -43,7 +43,9 @@ export function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0, 
           {/* near the bar's first tab the map turns into the one that fades on the right only; near the last, the left only */}
           <feComposite in="ramp_right" in2="ramp_both" operator="arithmetic" k1={0} k2={0} k3={1} k4={0} data-map="mix-start" result="ramp_mixed" />
           <feComposite in="ramp_left" in2="ramp_mixed" operator="arithmetic" k1={0} k2={0} k3={1} k4={0} data-map="mix-end" result="ramp" />
-          <feDisplacementMap in="SourceGraphic" in2="ramp" scale={0} xChannelSelector="R" yChannelSelector="G" data-map="shrink" result="shrunk" />
+          {/* a hair of blur first. making a picture smaller by skipping pixels leaves grain; this evens it out */}
+          <feGaussianBlur in="SourceGraphic" stdDeviation={0.45} result="even" />
+          <feDisplacementMap in="even" in2="ramp" scale={0} xChannelSelector="R" yChannelSelector="G" data-map="shrink" result="shrunk" />
         </>
       )}
       <feGaussianBlur in={ramp ? 'shrunk' : 'SourceGraphic'} stdDeviation={blur} result="blurred" />
