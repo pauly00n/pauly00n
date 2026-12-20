@@ -8,10 +8,10 @@
   font-size: 17px; line-height: 1.7; letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   min-height: 100svh;
-  /* the bar sits at 28px and is 52px tall; content starts well clear of it */
-  padding: 148px 24px 140px;
+  /* the bar sits at 22px and is 36px tall; content starts well clear of it */
+  padding: 128px 24px 140px;
 }
-@media (max-width: 640px) { .site { padding: 116px 18px 110px; font-size: 16px; } }
+@media (max-width: 640px) { .site { padding: 96px 18px 110px; font-size: 16px; } }
 
 .col { width: 640px; max-width: 100%; margin: 0 auto; }
 .wide { width: 1040px; max-width: 100%; margin: 0 auto; }

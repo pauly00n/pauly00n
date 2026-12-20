@@ -25,9 +25,9 @@ const TABS = [
 
 // geometry, in css px. every tab is the same width so the lens never changes size
 // and its refraction map is built once.
-const TAB_W = 104
-const TAB_H = 44
-const PAD = 4
+const TAB_W = 82
+const TAB_H = 30
+const PAD = 3
 const BAR_W = PAD * 2 + TAB_W * TABS.length
 const BAR_H = TAB_H + PAD * 2
 const centre = (i: number) => PAD + TAB_W * i + TAB_W / 2
@@ -36,11 +36,11 @@ const X_MAX = centre(TABS.length - 1)
 
 // feel. springs are (stiffness, damping) on unit mass.
 const FOLLOW = [900, 46] as const   // lens x while the pointer is down: tight, no overshoot
-const SETTLE = [330, 21] as const   // lens x after release: one small overshoot
-const LIFT = [420, 23] as const     // lift 0..1: pops slightly past 1 on press
-const JELLY = [560, 19] as const    // squash and stretch: wobbles when the lens stops
-const LIFT_SX = 0.14                // how much wider the lifted lens is
-const LIFT_SY = 0.40                // how much taller: it bulges past the bar
+const SETTLE = [330, 23] as const   // lens x after release: one small overshoot
+const LIFT = [520, 44] as const     // lift 0..1: quick, no bounce
+const JELLY = [620, 40] as const    // squash and stretch: follows the lift cleanly, a faint give when the lens stops
+const LIFT_SX = 0.24                // how much wider the lifted lens is
+const LIFT_SY = 0.72                // how much taller: it bulges well past the bar
 const MAGNIFY = 0.10                // how much the lifted lens enlarges what is under it
 const STRETCH_PER_PX_S = 1 / 2400   // stretch gained per px/s of lens speed
 const STRETCH_MAX = 0.26
@@ -163,9 +163,9 @@ export function GlassNav() {
 
   // build the two refraction maps once, and honour reduced motion
   useEffect(() => {
-    const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 20, thickness: 80, ior: 3 })
+    const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 14, thickness: 60, ior: 3 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
-    const lens = buildGlassMaps(TAB_W, TAB_H, { radius: TAB_H / 2, bezel: 15, thickness: 22, ior: 1.6 })
+    const lens = buildGlassMaps(TAB_W, TAB_H, { radius: TAB_H / 2, bezel: 11, thickness: 15, ior: 1.6 })
     if (bar && lens) setMaps({ bar, lens })
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const on = () => { st.current.still = mq.matches }
@@ -302,7 +302,7 @@ export function GlassNav() {
         ref={barRef}
         aria-label="Primary"
         className={s.bar}
-        style={{ width: BAR_W, height: BAR_H }}
+        style={{ width: BAR_W, height: BAR_H, '--tab-w': `${TAB_W}px`, '--tab-h': `${TAB_H}px`, '--pad': `${PAD}px` } as React.CSSProperties}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

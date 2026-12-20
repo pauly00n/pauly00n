@@ -1,10 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist } from 'next/font/google'
+import { Geist, Instrument_Sans, DM_Sans, Hanken_Grotesk, Figtree, Schibsted_Grotesk, Newsreader } from 'next/font/google'
 import { inter } from '@/lib/fonts'
 import './globals.css'
 
 // geist and inter are both loaded while the font toggle exists (components/font-toggle.tsx); drop the loser after
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+// TEMPORARY candidates for the font toggle. not preloaded: each loads only when picked.
+// (next/font needs literal options, so each call is written out.)
+const instrument = Instrument_Sans({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-instrument" });
+const dmSans = DM_Sans({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-dm" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-hanken" });
+const figtree = Figtree({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-figtree" });
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], display: "swap", preload: false, variable: "--font-schibsted" });
+const newsreader = Newsreader({ subsets: ["latin"], display: "swap", preload: false, weight: "variable", axes: ["opsz"], variable: "--font-newsreader" });
+const fontVars = [geist, inter, instrument, dmSans, hanken, figtree, schibsted, newsreader].map(f => f.variable).join(" ")
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://paulyoon.xyz').replace(/\/$/, '')
 const ogImageUrl = `${siteUrl}/og-home.png`
 const serializeJsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
@@ -59,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={fontVars} suppressHydrationWarning>
 
         <head>
                 <script

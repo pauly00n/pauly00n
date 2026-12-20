@@ -84,6 +84,12 @@ html { background: #0a0a0a; color-scheme: dark; }
 /* the face the current site is set in. TEMPORARY second option, see components/font-toggle.tsx */
 html { --font-active: var(--font-geist); }
 html[data-font="inter"] { --font-active: var(--font-inter); }
+html[data-font="instrument"] { --font-active: var(--font-instrument); }
+html[data-font="dm"] { --font-active: var(--font-dm); }
+html[data-font="hanken"] { --font-active: var(--font-hanken); }
+html[data-font="figtree"] { --font-active: var(--font-figtree); }
+html[data-font="schibsted"] { --font-active: var(--font-schibsted); }
+html[data-font="newsreader"] { --font-active: var(--font-newsreader); }
 
 @layer base {
   * {
