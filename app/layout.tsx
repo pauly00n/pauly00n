@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { Newsreader } from 'next/font/google'
+import { Geist } from 'next/font/google'
+import { inter } from '@/lib/fonts'
 import './globals.css'
 
-const _newsreader = Newsreader({ subsets: ["latin"], weight: "variable", axes: ["opsz"], variable: "--font-newsreader", display: "swap" });
+// geist and inter are both loaded while the font toggle exists (components/font-toggle.tsx); drop the loser after
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://paulyoon.xyz').replace(/\/$/, '')
 const ogImageUrl = `${siteUrl}/og-home.png`
 const serializeJsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fcfbf7' },
-    { media: '(prefers-color-scheme: dark)', color: '#151413' },
-  ],
+  themeColor: '#0a0a0a',
+  colorScheme: 'dark',
 }
 
 export const metadata: Metadata = {
@@ -59,16 +59,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${inter.variable}`} suppressHydrationWarning>
 
         <head>
-                {/* apply a remembered theme before first paint so dark readers never see a cream flash */}
-                <script
-                    id="theme-init"
-                    dangerouslySetInnerHTML={{
-                        __html: "(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})()",
-                    }}
-                />
                 <script
                     id="schema-person"
                     type="application/ld+json"
@@ -107,7 +100,7 @@ export default function RootLayout({
                     }}
                 />
             </head>
-      <body className={`${_newsreader.variable} font-sans antialiased`} style={{ background: 'transparent' }}>
+      <body className="font-sans antialiased" style={{ background: 'transparent' }}>
         {children}
       </body>
     </html>

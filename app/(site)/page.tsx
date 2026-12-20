@@ -1,7 +1,6 @@
 import Image from 'next/image'
-import s from './home.module.css'
+import s from './site.module.css'
 import { site, orgs, previously, contact, people, type Org } from '@/lib/site'
-import { ThemeToggle } from '@/components/theme-toggle'
 
 const ext = { target: '_blank', rel: 'noopener' } as const
 
@@ -27,7 +26,6 @@ function Numenor() {
 
 export default function Page() {
   return (
-    <div className={s.page}>
       <main className={s.col}>
         <header className={s.head}>
           <h1>{site.name}</h1>
@@ -71,9 +69,6 @@ export default function Page() {
             ))}
           </ul>
         </section>
-
-        <p className={s.theme}><ThemeToggle /></p>
       </main>
-    </div>
   )
 }

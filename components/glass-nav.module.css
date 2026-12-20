@@ -1,0 +1,60 @@
+/* the liquid glass top bar. geometry (sizes, positions) is set from glass-nav.tsx. */
+
+.wrap { position: fixed; top: 28px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+@media (max-width: 640px) { .wrap { top: 18px; } }
+.defs { position: absolute; overflow: hidden; pointer-events: none; }
+
+.bar {
+  position: relative; pointer-events: auto; border-radius: 26px; cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+/* the bent copy of the page */
+/* will-change gives the filtered element its own compositing layer. safari places an svg filter's region at the
+   origin of the layer it paints into, so without this the region lands at the corner of the full-width fixed header
+   and the glass, which sits in the middle of it, comes out empty. */
+.refract { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #0a0a0a; will-change: transform; }
+.mirror { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* the glass surface over it: a faint milk, a top highlight, a soft inner glow */
+.sheen {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  /* dim the page enough that the labels always read, then a faint milk on top */
+  background: linear-gradient(rgba(255, 255, 255, .07), rgba(255, 255, 255, .07)), rgba(10, 10, 10, .42);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 20px -6px rgba(255, 255, 255, .22);
+}
+
+.tabs { position: relative; z-index: 1; display: flex; margin: 0; padding: 4px; list-style: none; }
+.tab {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+  border-radius: 22px; color: #f4f4f4; text-decoration: none; opacity: .5;
+  font-family: var(--font-active), system-ui, sans-serif; font-size: 15px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
+  -webkit-user-drag: none; -webkit-font-smoothing: antialiased;
+}
+.tab:focus-visible { outline: 1.5px solid #f4f4f4; outline-offset: -3px; }
+
+/* the lens. --lift runs 0 (flat on the bar) to 1 (held) */
+.lens {
+  --lift: 0;
+  position: absolute; z-index: 2; left: 0; top: 4px; width: 104px; height: 44px; border-radius: 22px;
+  pointer-events: none; will-change: transform;
+  box-shadow: 0 calc(var(--lift) * 10px) calc(var(--lift) * 26px) rgba(0, 0, 0, calc(var(--lift) * .55));
+}
+.lensRefract { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; background: #0a0a0a; will-change: transform; }
+.space { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* inside the lens the page is softened and dimmed less than under the bar: clearer glass, labels still on top */
+.spacePage { position: absolute; inset: -40px; filter: blur(2.5px); }
+.spacePage .mirror { left: 40px; top: 40px; }
+.spaceTint { position: absolute; inset: -40px; background: linear-gradient(rgba(255, 255, 255, .09), rgba(255, 255, 255, .09)), rgba(10, 10, 10, .3); }
+.spaceLabels { position: absolute; inset: 0; display: flex; padding: 4px; }
+.spaceLabels span {
+  display: flex; align-items: center; justify-content: center; color: #fff;
+  font-family: var(--font-active), system-ui, sans-serif; font-size: 15px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+.lensFill { position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
+.lensRim {
+  position: absolute; inset: 0; border-radius: inherit; opacity: var(--lift);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(255, 255, 255, .2), inset 0 0 0 .5px rgba(255, 255, 255, .32), inset 0 0 14px -4px rgba(255, 255, 255, .4);
+}

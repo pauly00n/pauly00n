@@ -79,10 +79,11 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* page colour for the home page; follows the system unless html[data-theme] says otherwise. /old-site sets its own. */
-html { background: #fcfbf7; }
-html[data-theme="dark"] { background: #151413; }
-@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #151413; } }
+/* the site is dark only. /old-site sets its own page colour. */
+html { background: #0a0a0a; color-scheme: dark; }
+/* the face the current site is set in. TEMPORARY second option, see components/font-toggle.tsx */
+html { --font-active: var(--font-geist); }
+html[data-font="inter"] { --font-active: var(--font-inter); }
 
 @layer base {
   * {
