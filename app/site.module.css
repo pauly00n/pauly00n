@@ -23,6 +23,9 @@
 
 /* text */
 .site a { color: inherit; text-decoration: underline; text-decoration-color: var(--ul); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
+/* --hover-x scales every hover fade. touch screens fade at twice the desktop time, whatever that time is. */
+.site { --hover-x: 1; }
+@media (hover: none) { .site { --hover-x: 2; } }
 /* [data-on] is the touch-screen hover, set by components/scroll-hover.tsx */
 .site a:hover, .site a[data-on] { text-decoration-color: var(--ink); }
 .site a:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; border-radius: 1px; }

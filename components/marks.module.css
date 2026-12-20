@@ -19,7 +19,7 @@
 .word { filter: invert(1); }
 .nm::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: #fff; opacity: 0; transition: opacity .22s ease-out;
+  background: #fff; opacity: 0; transition: opacity calc(.22s * var(--hover-x, 1)) ease-out;
   -webkit-mask: url(/icons/numenor-scribble.png) center / 100% 100% no-repeat;
   mask: url(/icons/numenor-scribble.png) center / 100% 100% no-repeat;
 }
