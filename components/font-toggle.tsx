@@ -11,6 +11,7 @@ import s from './font-toggle.module.css'
 const FONTS = [
   ['geist', 'geist'], ['inter', 'inter'], ['instrument', 'instrument sans'], ['dm', 'dm sans'],
   ['hanken', 'hanken grotesk'], ['figtree', 'figtree'], ['schibsted', 'schibsted grotesk'], ['newsreader', 'original'],
+  ['system', 'sf (system)'], ['compact', 'sf compact'],
 ] as const
 type Font = (typeof FONTS)[number][0]
 
