@@ -20,6 +20,10 @@ export type GlassSpec = {
   surface?: SurfaceFnName
   /** width of the lit rim as a multiple of the bezel. the old pill used 2.5; a thin lens wants less */
   rim?: number
+  /** pixels of map per css pixel. 2 gives the filter a smoother field to read, so bent edges stair-step less */
+  res?: number
+  /** cap on how far any pixel is moved, in css px. the raw profile spikes at the very rim, which shows as speckle */
+  maxBend?: number
 }
 
 export type GlassMaps = {
@@ -49,33 +53,38 @@ export function buildGlassMaps(w: number, h: number, spec: GlassSpec): GlassMaps
   const profile = calculateRefractionProfile(
     spec.thickness, bezel, SURFACE_FNS[spec.surface ?? 'convex_squircle'], spec.ior, 128,
   )
+  if (spec.maxBend) for (let i = 0; i < profile.length; i++) profile[i] = Math.max(-spec.maxBend, Math.min(spec.maxBend, profile[i]))
   const maxDisp = Math.max(...Array.from(profile).map(Math.abs)) || 1
 
-  // displacement: neutral grey means "do not move this pixel"; red and green carry x and y
-  const d = new Uint8ClampedArray(w * h * 4)
+  // displacement: neutral grey means "do not move this pixel"; red and green carry x and y.
+  // the map is drawn at `res` map pixels per css pixel and sampled at pixel centres.
+  const res = Math.max(1, Math.round(spec.res ?? 1))
+  const W = w * res, H = h * res
+  const d = new Uint8ClampedArray(W * H * 4)
   for (let i = 0; i < d.length; i += 4) { d[i] = 128; d[i + 1] = 128; d[i + 2] = 0; d[i + 3] = 255 }
-  const rSq = r * r, r1Sq = (r + 1) ** 2, rBSq = Math.max(r - bezel, 0) ** 2
-  const wB = w - r * 2, hB = h - r * 2, S = profile.length
-  for (let y1 = 0; y1 < h; y1++) {
-    for (let x1 = 0; x1 < w; x1++) {
-      const x = x1 < r ? x1 - r : x1 >= w - r ? x1 - r - wB : 0
-      const y = y1 < r ? y1 - r : y1 >= h - r ? y1 - r - hB : 0
-      const dSq = x * x + y * y
-      if (dSq > r1Sq || dSq < rBSq) continue
-      const dist = Math.sqrt(dSq)
-      const op = dSq < rSq ? 1 : 1 - (dist - Math.sqrt(rSq)) / (Math.sqrt(r1Sq) - Math.sqrt(rSq))
-      if (op <= 0 || dist === 0) continue
-      const bi = Math.min((((r - dist) / bezel) * S) | 0, S - 1)
-      const disp = profile[bi] || 0
-      const idx = (y1 * w + x1) * 4
-      d[idx] = (128 + (-(x / dist) * disp / maxDisp) * 127 * op + 0.5) | 0
-      d[idx + 1] = (128 + (-(y / dist) * disp / maxDisp) * 127 * op + 0.5) | 0
+  const S = profile.length
+  for (let Y = 0; Y < H; Y++) {
+    for (let X = 0; X < W; X++) {
+      const x1 = (X + 0.5) / res, y1 = (Y + 0.5) / res
+      const x = x1 < r ? x1 - r : x1 > w - r ? x1 - (w - r) : 0
+      const y = y1 < r ? y1 - r : y1 > h - r ? y1 - (h - r) : 0
+      const dist = Math.sqrt(x * x + y * y)
+      if (dist === 0 || dist > r + 1 || dist < r - bezel) continue
+      const op = dist < r ? 1 : 1 - (dist - r)
+      if (op <= 0) continue
+      // read the profile between its samples, so neighbouring pixels differ smoothly
+      const t = Math.max(0, Math.min(S - 1.001, ((r - dist) / bezel) * S))
+      const i0 = Math.floor(t), fr = t - i0
+      const disp = (profile[i0] || 0) * (1 - fr) + (profile[Math.min(i0 + 1, S - 1)] || 0) * fr
+      const idx = (Y * W + X) * 4
+      d[idx] = 128 + (-(x / dist) * disp / maxDisp) * 127 * op + 0.5
+      d[idx + 1] = 128 + (-(y / dist) * disp / maxDisp) * 127 * op + 0.5
     }
   }
 
   return {
     w, h,
-    disp: toUrl(w, h, d),
+    disp: toUrl(W, H, d),
     spec: toUrl(w, h, generateSpecularRGBA(w, h, r, bezel * (spec.rim ?? 2.5))),
     scale: maxDisp,
   }

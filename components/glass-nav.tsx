@@ -272,9 +272,9 @@ export function GlassNav() {
 
   // build the two refraction maps once, and honour reduced motion
   useEffect(() => {
-    const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3 })
+    const bar = buildGlassMaps(BAR_W, BAR_H, { radius: BAR_H / 2, bezel: 15, thickness: 65, ior: 3, res: 2 })
     // the lens is thinner glass than the bar: it should bend what is near its rim, not fold the label back on itself
-    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7 })
+    const lens = buildGlassMaps(LENS_W, LENS_H, { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1.7, rim: 0.7, res: 2, maxBend: 16 })
     if (bar && lens) setMaps({ bar, lens, ramp: buildRampMap(LENS_W + MARGIN * 2, LENS_H + MARGIN * 2) })
     const m = detectMode()
     modeRef.current = m
@@ -423,7 +423,7 @@ export function GlassNav() {
       <svg aria-hidden="true" width="0" height="0" className={s.defs}>
         <defs>
           {maps && <GlassFilter id="lg-bar" maps={maps.bar} blur={4} specular={0.5} saturation={4} />}
-          {maps && mode && <GlassFilter key={mode} id="lg-lens" maps={maps.lens} blur={0} specular={0.32} saturation={2} fringe={0.06}
+          {maps && mode && <GlassFilter key={mode} id="lg-lens" maps={maps.lens} blur={0.6} specular={0.32} saturation={2} fringe={0.05}
             ramp={native ? maps.ramp : undefined} margin={native ? MARGIN : 0} />}
         </defs>
       </svg>
