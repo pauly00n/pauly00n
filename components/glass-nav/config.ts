@@ -23,6 +23,9 @@ export const LENS_GLASS = { radius: LENS_H / 2, bezel: 15, thickness: 26, ior: 1
 export const BAR_LOOK = { blur: 4, specular: 0.5, saturation: 4 }
 export const LENS_LOOK = { blur: 0, specular: 0.32, saturation: 2, fringe: 0.03 }
 export const SHRINK = 0.15                              // through the held lens, things look this much smaller
+// the bar's thinning fades out over this many px before each end of the lens, so its edge glides back out
+// to meet the real bar. longer is gentler.
+export const SHRINK_TAPER = 46
 
 // ---- feel. a spring is [stiffness, damping]. more damping means less bounce.
 export type Spring = readonly [number, number]

@@ -1,7 +1,7 @@
 // draws one moment of the lens's motion onto the page. springs.ts decides the numbers;
 // this file is the only place that writes them into styles.
 
-import { TAB_W, TAB_H, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK, centre, clamp01, type Mode } from './config'
+import { TABS, TAB_W, TAB_H, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK, centre, clamp01, type Mode } from './config'
 import type { Motion } from './springs'
 
 /** the elements paint writes to. glass-nav.tsx fills these in. */
@@ -37,7 +37,7 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
   lens.style.setProperty('--lift', String(lift))
 
   // until the mode is known (the first moments after load) neither kind of glass is drawn
-  if (mode === 'native') paintNativeGlass(parts, memo, w, h, lift)
+  if (mode === 'native') paintNativeGlass(parts, memo, w, h, lift, m.x)
   if (mode === 'clone') paintCloneGlass(parts, w, h, lift, m.x)
   if (glass) glass.style.opacity = String(clamp01(lift * 1.5))
 
@@ -60,8 +60,8 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
 /** native: a backdrop cannot be scaled, so the filter does the shrinking. it displaces the backdrop by a
     ramp map (which makes it smaller), then bends the rim. the glass layer is larger than the lens by MARGIN
     so the shrink has real pixels to pull in. the maps are stretched to the lens's real size each frame. */
-function paintNativeGlass(parts: Parts, memo: Memo, w: number, h: number, lift: number) {
-  const key = `${w.toFixed(1)}x${h.toFixed(1)}@${lift.toFixed(3)}`
+function paintNativeGlass(parts: Parts, memo: Memo, w: number, h: number, lift: number, x: number) {
+  const key = `${w.toFixed(1)}x${h.toFixed(1)}@${lift.toFixed(3)}@${x.toFixed(1)}`
   if (key === memo.glass) return
   memo.glass = key
   const W = w + MARGIN * 2, H = h + MARGIN * 2
@@ -72,6 +72,10 @@ function paintNativeGlass(parts: Parts, memo: Memo, w: number, h: number, lift: 
   set('rim', { width: w, height: h })
   set('ramp', { width: W, height: H })
   // reading each pixel from (1 / (1 - k) - 1) further out makes the picture (1 - k) of its size
+  // over an end tab the bar stops under the lens, so only the lens's inner end fades the shrink out
+  const atStart = clamp01(1 - (x - centre(0)) / TAB_W), atEnd = clamp01(1 - (centre(TABS.length - 1) - x) / TAB_W)
+  set('mix-start', { k2: atStart, k3: 1 - atStart })
+  set('mix-end', { k2: atEnd, k3: 1 - atEnd })
   set('shrink', { scale: (1 / (1 - SHRINK * lift) - 1) * W })
 }
 

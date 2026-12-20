@@ -14,6 +14,9 @@ import type { GlassMaps } from '@/lib/glass-maps'
 // colour matrices that keep one colour channel and throw away the other two
 const ONLY = ['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']
 
+/** the shrink maps: fading at both ends of the lens, at its left end only, at its right end only */
+export type Ramps = { both: string; left: string; right: string }
+
 type Props = {
   id: string
   maps: GlassMaps
@@ -21,7 +24,7 @@ type Props = {
   specular: number      // how bright the rim light is, 0 to 1
   saturation: number    // how much colour the rim light keeps
   fringe?: number       // colour edge: how differently red and blue bend, as a fraction
-  ramp?: string         // native lens only: a ramp map. the scale of the shrink is set each frame by paint.ts
+  ramp?: Ramps          // native lens only: the shrink maps. paint.ts sets the mix and the scale each frame
   margin?: number       // native lens only: the filtered element is this much bigger than the glass on every side
 }
 
@@ -35,7 +38,11 @@ export function GlassFilter({ id, maps, blur, specular, saturation, fringe = 0, 
     <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
       {ramp && (
         <>
-          <feImage href={ramp} xlinkHref={ramp} x={0} y={0} width={maps.w + margin * 2} height={maps.h + margin * 2} preserveAspectRatio="none" data-map="ramp" result="ramp" />
+          {(['both', 'left', 'right'] as const).map(k =>
+            <feImage key={k} href={ramp[k]} xlinkHref={ramp[k]} x={0} y={0} width={maps.w + margin * 2} height={maps.h + margin * 2} preserveAspectRatio="none" data-map="ramp" result={`ramp_${k}`} />)}
+          {/* near the bar's first tab the map turns into the one that fades on the right only; near the last, the left only */}
+          <feComposite in="ramp_right" in2="ramp_both" operator="arithmetic" k1={0} k2={0} k3={1} k4={0} data-map="mix-start" result="ramp_mixed" />
+          <feComposite in="ramp_left" in2="ramp_mixed" operator="arithmetic" k1={0} k2={0} k3={1} k4={0} data-map="mix-end" result="ramp" />
           <feDisplacementMap in="SourceGraphic" in2="ramp" scale={0} xChannelSelector="R" yChannelSelector="G" data-map="shrink" result="shrunk" />
         </>
       )}

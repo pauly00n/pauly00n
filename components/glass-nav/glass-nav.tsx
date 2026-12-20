@@ -17,16 +17,16 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { buildGlassMaps, buildRampMap, type GlassMaps } from '@/lib/glass-maps'
 import {
-  TABS, TAB_W, TAB_H, PAD, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN,
+  TABS, TAB_W, TAB_H, PAD, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK_TAPER,
   BAR_GLASS, LENS_GLASS, BAR_LOOK, LENS_LOOK, centre, tabForPath, detectMode, type Mode,
 } from './config'
-import { GlassFilter } from './filter'
+import { GlassFilter, type Ramps } from './filter'
 import { useLens } from './use-lens'
 import { usePageClone } from './use-page-clone'
 import type { Parts } from './paint'
 import s from './glass-nav.module.css'
 
-type Glass = { mode: Mode; bar: GlassMaps; lens: GlassMaps; ramp: string }
+type Glass = { mode: Mode; bar: GlassMaps; lens: GlassMaps; ramp: Ramps }
 
 export function GlassNav() {
   const pathname = usePathname()
@@ -38,7 +38,10 @@ export function GlassNav() {
   useEffect(() => {
     const bar = buildGlassMaps(BAR_W, BAR_H, BAR_GLASS)
     const lens = buildGlassMaps(LENS_W, LENS_H, LENS_GLASS)
-    if (bar && lens) setGlass({ mode: detectMode(), bar, lens, ramp: buildRampMap(LENS_W + MARGIN * 2, LENS_H + MARGIN * 2) })
+    // the shrink maps, at twice the size for a clean edge: one that fades at both ends of the lens, and one each
+    // for the bar's two ends, where only the inner end fades
+    const ramp = (ends: 'both' | 'left' | 'right') => buildRampMap((LENS_W + MARGIN * 2) * 2, (LENS_H + MARGIN * 2) * 2, MARGIN * 2, SHRINK_TAPER * 2, ends)
+    if (bar && lens) setGlass({ mode: detectMode(), bar, lens, ramp: { both: ramp('both'), left: ramp('left'), right: ramp('right') } })
   }, [])
   const mode = glass?.mode ?? null
   const native = mode === 'native'

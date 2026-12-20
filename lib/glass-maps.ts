@@ -125,17 +125,27 @@ export function buildGlassMaps(w: number, h: number, spec: GlassSpec): GlassMaps
   }
 }
 
+/** 0 at 0, 1 at 1, level at both ends */
+const ease = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * c * (c * (c * 6 - 15) + 10) }
+
 /** a gradient map: red rises left to right, green top to bottom, grey at the centre. displacing a picture by it
     pulls every pixel in from further out, which makes the picture smaller about its centre. the native lens
-    uses it because a backdrop cannot be scaled any other way. */
-export function buildRampMap(w: number, h: number): string {
+    uses it because a backdrop cannot be scaled any other way.
+    the up-and-down pull fades to nothing over the last `taper` px before each end of the lens, which sits
+    `inset` px inside the map. so the bar looks thinner in the middle of the lens, and its edge glides back
+    out to meet the real bar at the lens's ends, with no step. `ends` says which ends fade: where the bar
+    itself stops under the lens there is nothing to meet, so that end does not fade. */
+export function buildRampMap(w: number, h: number, inset = 0, taper = 0, ends: 'both' | 'left' | 'right' = 'both'): string {
   if (typeof document === 'undefined') return ''
   const d = new Uint8ClampedArray(w * h * 4)
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4
-      d[i] = 127.5 + (255 * (x + 0.5 - w / 2)) / w
-      d[i + 1] = 127.5 + (255 * (y + 0.5 - h / 2)) / w
+      const dx = x + 0.5 - w / 2, dy = y + 0.5 - h / 2
+      const fades = ends === 'both' || (ends === 'left') === (dx < 0)
+      const fromEnd = fades ? w / 2 - inset - Math.abs(dx) : Infinity
+      d[i] = 127.5 + (255 * dx) / w
+      d[i + 1] = 127.5 + (255 * dy * (taper > 0 ? ease(fromEnd / taper) : 1)) / w
       d[i + 3] = 255
     }
   }
