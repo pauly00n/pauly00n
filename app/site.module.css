@@ -19,7 +19,7 @@
   .site section > p, .site section > ul { font-size: 0.94em; }
   /* the column is as wide as its longest rows and sits in the middle of the screen. text that is
      left-aligned in a full-width column leaves more empty space on the right, so it looks off-centre. */
-  .site .col { max-width: 330px; margin-left: auto; margin-right: auto; }
+  .site .col { max-width: min(330px, 100%); margin-left: auto; margin-right: auto; }
 }
 
 .col { width: 640px; max-width: 100%; margin: 0 auto; }

@@ -1,7 +1,11 @@
 /* the liquid glass top bar. geometry (sizes, positions) is set from glass-nav.tsx. */
 
-.wrap { position: fixed; top: 38px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
-@media (max-width: 640px) { .wrap { top: 24px; } }
+/* --back-left: where the back button's left edge is. it is the left edge of the page's text column, which is
+   640px wide and centred (330px on phones; app/site.module.css). */
+.wrap { --back-left: max(24px, calc(50% - 320px)); position: fixed; top: 38px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+@media (max-width: 640px) { .wrap { top: 24px; --back-left: max(22px, calc(50% - 165px)); } }
+/* very narrow phones: the button moves out towards the screen's edge to leave the bar more room */
+@media (max-width: 350px) { .wrap { --back-left: 8px; } }
 .defs { position: absolute; overflow: hidden; pointer-events: none; }
 
 .bar {
@@ -10,6 +14,13 @@
   /* ios: a long press on a link would open its preview and menu. the bar uses long press for the lens. */
   -webkit-touch-callout: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35);
+  /* the header centres the bar's box. a left margin of twice a distance moves the box right by that distance. */
+  margin-left: calc(var(--shift, 0px) * 2);
+}
+/* with a back button: the bar stays centred while there is room. on a narrow screen it moves right just far
+   enough to leave 8px between itself and the button, so the two never touch. */
+.barWithBack {
+  margin-left: max(calc(var(--shift, 0px) * 2), calc(2 * (var(--back-left) + var(--bar-h) + 8px - 50% + var(--bar-w) / 2)));
 }
 
 /* the bent copy of the page */
@@ -32,7 +43,7 @@
 /* the back button: a circle of the bar's glass, in the bar's row, with its left edge on the left edge of the
    page's text column (640px wide and centred; app/site.module.css). */
 .back {
-  position: absolute; top: 0; left: max(24px, calc(50% - 320px)); border-radius: 50%;
+  position: absolute; top: 0; left: var(--back-left); border-radius: 50%;
   display: grid; place-items: center; pointer-events: auto; color: #f4f4f4;
   -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35);
@@ -41,10 +52,6 @@
 .backIcon { position: relative; z-index: 1; opacity: .6; transition: opacity .18s ease-out, transform .18s ease-out; }
 .back:hover .backIcon, .back:focus-visible .backIcon { opacity: 1; transform: translateX(-1.5px); }
 .back:active .backIcon { transform: translateX(-3px); }
-/* phones: the text column there is 330px wide */
-@media (max-width: 640px) { .back { left: max(22px, calc(50% - 165px)); } }
-/* very narrow phones: there the column's edge is under the bar, so the button moves out to the screen's edge */
-@media (max-width: 350px) { .back { left: 8px; } }
 @media (prefers-reduced-motion: reduce) { .backIcon { transition: none; } }
 
 .tabs { position: relative; z-index: 1; display: flex; margin: 0; padding: var(--pad); list-style: none; }

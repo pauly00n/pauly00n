@@ -60,8 +60,8 @@ export function GlassNav() {
 
   // where the server draws the lens before any script runs. after that only paint.ts moves it.
   const [lensStart] = useState(() => ({ width: TABS[active].w, height: TAB_H, transform: `translate3d(${centre(active) - TABS[active].w / 2}px,${PAD}px,0)` }))
-  // the header centres the bar's box; a margin on one side twice the shift moves the box by the shift
-  const sizes = { width: BAR_W, height: BAR_H, '--pad': `${PAD}px`, marginLeft: BAR_SHIFT * 2 } as CSSProperties
+  // --shift, --bar-w and --bar-h feed the stylesheet, which places the bar (and makes room for the back button)
+  const sizes = { width: BAR_W, height: BAR_H, '--pad': `${PAD}px`, '--shift': `${BAR_SHIFT}px`, '--bar-w': `${BAR_W}px`, '--bar-h': `${BAR_H}px` } as CSSProperties
   const tabSize = (i: number) => ({ width: TABS[i].w, height: TAB_H })
   const labelSize = { fontSize: LABEL_PX }
 
@@ -89,7 +89,7 @@ export function GlassNav() {
         </Link>
       )}
 
-      <nav ref={el => { parts.current.bar = el }} aria-label="Primary" className={s.bar} style={sizes} data-glass-origin="" {...lens.bar}>
+      <nav ref={el => { parts.current.bar = el }} aria-label="Primary" className={`${s.bar} ${backTo ? s.barWithBack : ''}`} style={sizes} data-glass-origin="" {...lens.bar}>
         {/* the bar's glass, then a faint surface over it */}
         <div className={`${s.refract} ${native ? s.native : ''}`} style={glassStyle('lg-bar')} aria-hidden="true" inert>
           {!native && <div ref={el => { parts.current.pages[0] = el }} className={s.mirror} />}
