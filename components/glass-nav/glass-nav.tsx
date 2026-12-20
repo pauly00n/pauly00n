@@ -18,7 +18,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { buildGlassMaps, buildRampMap, type GlassMaps } from '@/lib/glass-maps'
 import {
-  TABS, LABEL_PX, TAB_H, PAD, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK_TAPER,
+  TABS, LABEL_PX, TAB_H, PAD, BAR_SHIFT, BAR_W, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK_TAPER,
   BAR_GLASS, LENS_GLASS, BAR_LOOK, LENS_LOOK, centre, tabForPath, backFor, detectMode, type Mode,
 } from './config'
 import { GlassFilter, type Ramps } from './filter'
@@ -60,7 +60,8 @@ export function GlassNav() {
 
   // where the server draws the lens before any script runs. after that only paint.ts moves it.
   const [lensStart] = useState(() => ({ width: TABS[active].w, height: TAB_H, transform: `translate3d(${centre(active) - TABS[active].w / 2}px,${PAD}px,0)` }))
-  const sizes = { width: BAR_W, height: BAR_H, '--pad': `${PAD}px` } as CSSProperties
+  // the header centres the bar's box; a margin on one side twice the shift moves the box by the shift
+  const sizes = { width: BAR_W, height: BAR_H, '--pad': `${PAD}px`, marginLeft: BAR_SHIFT * 2 } as CSSProperties
   const tabSize = (i: number) => ({ width: TABS[i].w, height: TAB_H })
   const labelSize = { fontSize: LABEL_PX }
 

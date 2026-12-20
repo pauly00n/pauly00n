@@ -56,6 +56,11 @@ export const HOLD_MOVE = 6
 const LEFTS = TABS.map((_, i) => PAD + TABS.slice(0, i).reduce((sum, t) => sum + t.w, 0))
 /** x of the middle of tab i, measured from the bar's left edge */
 export const centre = (i: number) => LEFTS[i] + TABS[i].w / 2
+// the middle of this tab sits on the middle of the page. the bar is not symmetric (its tabs differ in width),
+// so it is this tab that is centred, not the bar's own outline. null centres the outline instead.
+export const CENTRE_TAB: number | null = 1
+/** how far the bar's outline is moved sideways from the page's middle to do that */
+export const BAR_SHIFT = CENTRE_TAB === null ? 0 : BAR_W / 2 - centre(CENTRE_TAB)
 /** keeps the lens between the first and last tab */
 export const hold = (x: number) => Math.max(centre(0), Math.min(centre(TABS.length - 1), x))
 /** which tab an x falls on */
