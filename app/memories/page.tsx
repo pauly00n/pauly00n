@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import s from './memories.module.css'
+import site from '../site.module.css'
 import { memories, type Memory } from '@/lib/site'
 
 /** one photo. its caption, if it has one, shows on hover. */
@@ -19,8 +20,12 @@ function Tile({ m }: { m: Memory }) {
 export default function MemoriesPage() {
   const [hero, a1, a2, a3, b1, b2, c1, c2, c3] = memories
   return (
-    <main className={s.wide}>
-      <h1 className={s.srOnly}>Memories</h1>
+    <main>
+      <header className={ `${site.head} ${site.col}`}>
+        <h1>Memories</h1>
+        <p className={site.sec}>i&rsquo;ll always look back fondly on my time at Stanford</p>
+      </header>
+    <section className={s.wide}>
       <div className={s.board}>
         <div className={s.left}>
           <div className={s.hero}><Tile m={hero} /></div>
@@ -31,6 +36,7 @@ export default function MemoriesPage() {
         </div>
         <div className={s.lane}><Tile m={c1} /><Tile m={c2} /><Tile m={c3} /></div>
       </div>
+    </section>
     </main>
   )
 }
