@@ -6,6 +6,7 @@
   background: var(--bg);
   font-family: var(--font-active), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 17px; line-height: 1.7; letter-spacing: -0.006em;
+  --r: 1.125; /* ratio between font sizes, major second */
   -webkit-font-smoothing: antialiased;
   min-height: 100svh;
   /* the bar sits 38px from the top and is 40px tall. the name starts 74px below the bar. */
@@ -14,15 +15,12 @@
 /* phones: a little more side room, and tighter gaps so less of the first screen is empty */
 @media (max-width: 640px) {
   .site { padding: 108px 22px 96px; font-size: 16.5px; line-height: 1.65; }
-  .site section { margin-top: 40px; }
-  .site h2 { margin-bottom: 8px; }
-  .site section > p, .site section > ul { font-size: 0.94em; }
   /* the column is as wide as its longest rows and sits in the middle of the screen. text that is
-     left-aligned in a full-width column leaves more empty space on the right, so it looks off-centre. */
+     left-aligned in a full-width column leaves more empty space on the right, so it looks off-center. */
   .site .col { max-width: min(330px, 100%); margin-left: auto; margin-right: auto; }
 }
 
-.col { width: 640px; max-width: 100%; margin: 0 auto; }
+.col { width: 560px; max-width: 100%; margin: 0 auto; }
 
 /* text */
 .site a { color: inherit; text-decoration: underline; text-decoration-color: var(--ul); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
@@ -36,13 +34,14 @@
 .site p { margin: 0; }
 .sec { color: var(--sec); }
 
-.head h1 { font-size: 1.44em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; margin: 0; }
+/* 3 ratios up from base font */
+.head h1 { font-size: calc(1em * var(--r) * var(--r) * var(--r)); font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; margin: 0; }
 .head p { margin-top: 2px; }
 
 .site section { margin-top: 52px; }
 .site h2 { font-size: inherit; font-weight: 400; color: var(--sec); margin: 0 0 10px; }
-/* the body of each section (paragraphs and lists) is set at 0.9 of the page size; the name and labels are not */
-.site section > p, .site section > ul { font-size: 0.9em; }
+/* section body text is one ratio down from base font but titles are untouched */
+.site section > p, .site section > ul { font-size: calc(1em / var(--r)); }
 .site p + p { margin-top: 14px; }
 .list li { margin-top: 7px; }
 /* a date range never breaks in the middle: if it does not fit beside the name, all of it moves to the next line */

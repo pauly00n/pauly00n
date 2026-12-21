@@ -7,9 +7,9 @@
 .index p { margin-top: 1px; }
 
 /* an article's body */
-.prose { margin-top: 36px; font-size: 0.9em; }
+.prose { margin-top: 36px; font-size: calc(1em / var(--r)); }
 .prose > * + * { margin-top: 16px; }
-.prose h2, .prose h3 { font-size: 1.1em; font-weight: 600; color: var(--ink); margin: 34px 0 0; }
+.prose h2, .prose h3 { font-size: calc(1em * var(--r)); font-weight: 600; color: var(--ink); margin: 34px 0 0; }
 .prose img { display: block; width: 100%; height: auto; border-radius: 10px; background: #141414; margin: 10px 0; }
 .prose mark { background: rgba(255, 255, 255, .13); color: inherit; padding: 0.05em 0.25em; border-radius: 3px; }
 div.prose ul, div.prose ol { padding-left: 1.3em; }
