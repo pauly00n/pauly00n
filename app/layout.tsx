@@ -6,6 +6,7 @@ import { jsonLd } from '@/lib/seo'
 import { GlassNav } from '@/components/glass-nav/glass-nav'
 import { ScrollHover } from '@/components/scroll-hover'
 import { Reveal } from '@/components/reveal'
+import { Footer } from '@/components/footer'
 import s from './site.module.css'
 
 export { metadata, viewport } from '@/lib/seo'
@@ -22,7 +23,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <GlassNav />
         {/* everything inside [data-glass-source] is what the bar refracts, so pages go in here */}
-        <div className={s.site} data-glass-source="">{children}</div>
+        <div className={s.site} data-glass-source="">
+          {children}
+          {/* the footer is inside .site so it gets the page's font, colours and spacing tokens */}
+          <Footer />
+        </div>
         <ScrollHover />
         <Reveal />
       </body>

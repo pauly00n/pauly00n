@@ -1,0 +1,20 @@
+/* the footer: a hairline, then one row. it sits inside .site (app/layout.tsx), so the tokens --sec, --ul,
+   --ink and the --s space ladder come from app/site.module.css. */
+
+/* margin-top: auto pushes the footer to the bottom of the screen on a page shorter than the screen.
+   the padding above the hairline is then the smallest gap there can be between the page and the footer. */
+.foot { margin-top: auto; padding-top: var(--s9); }
+.foot::before { content: ""; display: block; border-top: 1px solid var(--ul); margin-bottom: var(--s5); }
+.foot { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.foot::before { grid-column: 1 / -1; }
+.foot p { color: var(--sec); font-size: calc(1em / var(--r)); }
+
+.icons { display: flex; align-items: center; gap: var(--s4); }
+.icons li { display: flex; }
+/* the link is bigger than the drawing, so it is easy to hit; the negative margin keeps the first icon on the column's edge */
+.icons a { display: flex; padding: var(--s1); margin: calc(-1 * var(--s1)); color: var(--sec); text-decoration: none; transition: color calc(.2s * var(--hover-x, 1)) ease-out; }
+.icons a:hover, .icons a:focus-visible, .icons a[data-on] { color: var(--ink); }
+.icons svg { width: 1em; height: 1em; fill: currentColor; }
+/* the footer comes in with the last part of the page (the entrance is .rise in app/site.module.css) */
+footer.foot { animation-delay: 880ms; }
+@media (max-width: 640px) { .foot { padding-top: var(--s8); } }
