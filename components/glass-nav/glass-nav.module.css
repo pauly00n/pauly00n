@@ -49,12 +49,25 @@
   display: grid; place-items: center; pointer-events: auto; color: #f4f4f4;
   -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35);
+  /* the button comes in with the last part of the page, not before it: 520ms is when the article's body starts
+     its fade and 550ms is how long that takes (app/site.module.css). until then it is hidden and cannot be
+     pressed. two things glass cannot take, so they are avoided here: a transform on it, and an opacity on the
+     button as a whole. either one cuts the glass off from the page behind it and it stops bending anything.
+     so the button's parts fade one by one, and its shadow fades as a colour. */
+  animation: backShadow 550ms ease-out 520ms both;
+}
+.back > * { animation: backIn 550ms ease-out 520ms both; }
+/* no end state is written: each part ends on its own normal opacity, so the arrow's dim and hover looks still work */
+@keyframes backIn { from { opacity: 0; } }
+@keyframes backShadow {
+  from { box-shadow: 0 8px 24px rgba(0, 0, 0, 0), 0 1px 4px rgba(0, 0, 0, 0); pointer-events: none; }
+  to { box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35); pointer-events: auto; }
 }
 .back:focus { outline: none; }
 .backIcon { position: relative; z-index: 1; opacity: .6; transition: opacity .18s ease-out, transform .18s ease-out; }
 .back:hover .backIcon, .back:focus-visible .backIcon { opacity: 1; transform: translateX(-1.5px); }
 .back:active .backIcon { transform: translateX(-3px); }
-@media (prefers-reduced-motion: reduce) { .backIcon { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .backIcon { transition: none; } .back, .back > * { animation: none; } }
 
 .tabs { position: relative; z-index: 1; display: flex; margin: 0; padding: var(--pad); list-style: none; }
 .tab {
