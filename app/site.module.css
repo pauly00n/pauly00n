@@ -7,6 +7,7 @@
   font-family: var(--font-active), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 17px; line-height: 1.7; letter-spacing: -0.006em;
   --r: 1.125; /* ratio between font sizes, major second */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; /* space tokens ladder */
   -webkit-font-smoothing: antialiased;
   min-height: 100svh;
   /* the bar sits 38px from the top and is 40px tall. the name starts 74px below the bar. */
@@ -17,10 +18,10 @@
   .site { padding: 108px 22px 96px; font-size: 16.5px; line-height: 1.65; }
   /* the column is as wide as its longest rows and sits in the middle of the screen. text that is
      left-aligned in a full-width column leaves more empty space on the right, so it looks off-center. */
-  .site .col { max-width: min(330px, 100%); margin-left: auto; margin-right: auto; }
+  .site .col { max-width: min(var(--col), 100%); margin-left: auto; margin-right: auto; }
 }
 
-.col { width: 560px; max-width: 100%; margin: 0 auto; }
+.col { width: var(--col); max-width: 100%; margin: 0 auto; }
 
 /* text */
 .site a { color: inherit; text-decoration: underline; text-decoration-color: var(--ul); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
@@ -38,17 +39,17 @@
 .head h1 { font-size: calc(1em * var(--r) * var(--r) * var(--r)); font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; margin: 0; }
 .head p { margin-top: 2px; }
 
-.site section { margin-top: 52px; }
-.site h2 { font-size: inherit; font-weight: 400; color: var(--sec); margin: 0 0 10px; }
+.site section { margin-top: var(--s7); }
+.site h2 { font-size: inherit; font-weight: 400; color: var(--sec); margin: 0 0 var(--s2); }
 /* section body text is one ratio down from base font but titles are untouched */
 .site section > p, .site section > ul { font-size: calc(1em / var(--r)); }
-.site p + p { margin-top: 14px; }
-.list li { margin-top: 7px; }
+.site p + p { margin-top: var(--s3); }
+.list li { margin-top: var(--s2); }
 /* a date range never breaks in the middle: if it does not fit beside the name, all of it moves to the next line */
 .when { white-space: nowrap; }
 /* a row that starts with an icon: a wrapped second line starts under the name, not under the icon */
 .marked li { padding-left: 1.38em; text-indent: -1.38em; }
-.links li { display: block; margin-top: 5px; }
+.links li { display: block; margin-top: var(--s1); }
 
 /* ---- entrance. the old site's: each part fades in while rising 12px, over 550ms, one after another.
    the title first, then its tagline, then each section. it is css only, so it also runs without javascript. */

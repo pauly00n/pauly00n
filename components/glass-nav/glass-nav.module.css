@@ -1,9 +1,9 @@
 /* the liquid glass top bar. geometry (sizes, positions) is set from glass-nav.tsx. */
 
 /* --back-left: where the back button's left edge is. it is the left edge of the page's text column, which is
-   640px wide and centred (330px on phones; app/site.module.css). */
-.wrap { --back-left: max(24px, calc(50% - 320px)); position: fixed; top: 38px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
-@media (max-width: 640px) { .wrap { top: 24px; --back-left: max(22px, calc(50% - 165px)); } }
+   --col wide and centred (app/globals.css). */
+.wrap { --back-left: max(24px, calc(50% - var(--col) / 2)); position: fixed; top: 38px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; pointer-events: none; }
+@media (max-width: 640px) { .wrap { top: 24px; --back-left: max(22px, calc(50% - var(--col) / 2)); } }
 /* very narrow phones: the button moves out towards the screen's edge to leave the bar more room */
 @media (max-width: 350px) { .wrap { --back-left: 8px; } }
 .defs { position: absolute; overflow: hidden; pointer-events: none; }
@@ -43,7 +43,7 @@
 }
 
 /* the back button: a circle of the bar's glass, in the bar's row, with its left edge on the left edge of the
-   page's text column (640px wide and centred; app/site.module.css). */
+   page's text column (--col wide and centred; app/globals.css). */
 .back {
   position: absolute; top: 0; left: var(--back-left); border-radius: 50%;
   display: grid; place-items: center; pointer-events: auto; color: #f4f4f4;

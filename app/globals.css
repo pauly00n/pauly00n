@@ -9,3 +9,8 @@ ul { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
+
+/* --col: the width of the page's text column. the column (app/site.module.css) and the back button
+   (components/glass-nav) both read it, so the button's left edge always sits on the column's left edge. */
+:root { --col: 560px; }
+@media (max-width: 640px) { :root { --col: 330px; } }
