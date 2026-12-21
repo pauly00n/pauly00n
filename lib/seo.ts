@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import { site } from './site'
 
 const url = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://paulyoon.xyz').replace(/\/$/, '')
-const preview = { url: `${url}/og-home.png`, width: 1200, height: 630, alt: site.name }
+const preview = { url: `${url}/og-dark.png`, width: 1200, height: 630, alt: site.name }
 
 export const viewport: Viewport = { themeColor: '#0a0a0a', colorScheme: 'dark' }
 

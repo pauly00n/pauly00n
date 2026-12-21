@@ -31,6 +31,8 @@
 /* native mode: the element shows the real backdrop through the filter, so it has no fill and no layer of its own */
 .native { background: transparent !important; will-change: auto !important; }
 .mirror { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* the copy does not replay the page's entrance each time it is remade */
+.mirror * { animation: none !important; }
 
 /* the glass surface over it: a faint milk, a top highlight, a soft inner glow */
 .sheen {

@@ -5,10 +5,10 @@ import s from './memories.module.css'
 import site from '../site.module.css'
 import { memories, type Memory } from '@/lib/site'
 
-/** one photo. its caption, if it has one, shows on hover. */
+/** one photo. its caption, if it has one, shows on hover. data-reveal: a photo below the screen fades up when scrolled to. */
 function Tile({ m }: { m: Memory }) {
   return (
-    <figure className={s.tile}>
+    <figure className={s.tile} data-reveal="">
       <Image src={m.src} alt={m.alt} width={m.w} height={m.h} sizes="(max-width: 700px) 50vw, 340px" style={{ objectPosition: m.focus }} />
       {m.caption && <figcaption>{m.caption}</figcaption>}
     </figure>

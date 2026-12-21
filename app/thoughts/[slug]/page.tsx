@@ -36,7 +36,7 @@ export default async function ThoughtPage({ params }: Props) {
           <h1>{th.title}</h1>
           <p className={s.sec}><time dateTime={th.date}>{showDate(th.date)}</time></p>
         </header>
-        <div className={t.prose}>
+        <div className={`${t.prose} ${s.rise}`}>
           <Markdown
             rehypePlugins={[rehypeRaw]}
             components={{

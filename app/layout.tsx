@@ -5,6 +5,7 @@ import { fontVars } from '@/lib/fonts'
 import { jsonLd } from '@/lib/seo'
 import { GlassNav } from '@/components/glass-nav/glass-nav'
 import { ScrollHover } from '@/components/scroll-hover'
+import { Reveal } from '@/components/reveal'
 import s from './site.module.css'
 
 export { metadata, viewport } from '@/lib/seo'
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* everything inside [data-glass-source] is what the bar refracts, so pages go in here */}
         <div className={s.site} data-glass-source="">{children}</div>
         <ScrollHover />
+        <Reveal />
       </body>
     </html>
   )
