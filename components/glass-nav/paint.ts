@@ -1,7 +1,7 @@
 // draws one moment of the lens's motion onto the page. springs.ts decides the numbers;
 // this file is the only place that writes them into styles.
 
-import { TABS, TAB_W, TAB_H, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK, centre, widthAt, clamp01, type Mode } from './config'
+import { TABS, TAB_W, TAB_H, BAR_H, LENS_W, LENS_H, MARGIN, SHRINK, TUG_MAX, TUG_SQUASH, centre, widthAt, clamp01, type Mode } from './config'
 import type { Motion } from './springs'
 
 /** the elements paint writes to. glass-nav.tsx fills these in. */
@@ -19,7 +19,7 @@ export type Parts = {
 }
 
 /** what paint remembers between frames, so it can skip work that would change nothing */
-export type Memo = { glass: string }
+export type Memo = { glass: string; squash?: string }
 
 /** `realign` re-lines the page copies up after the bar moves (clone mode; from use-page-clone) */
 export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, realign: () => void) {
@@ -30,6 +30,7 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
 
   // the tug moves the bar with `left`, never a transform: a transform on the bar blanks a native backdrop
   if (bar) bar.style.left = `${m.tug.toFixed(2)}px`
+  paintSquash(bar, memo, m.tug)
   realign()
 
   // the lens changes its real width and height, never a scale: a scaled pill has squashed ends
@@ -68,6 +69,20 @@ export function paint(m: Motion, parts: Parts, mode: Mode | null, memo: Memo, re
     const near = clamp01(1 - Math.abs(m.x - centre(i)) / TAB_W)
     a.style.opacity = String(0.5 + 0.5 * near)
   })
+}
+
+/** the tugged bar gets thinner, by the same share of TUG_SQUASH as the tug is of its limit. the bar's box keeps
+    its size (the tabs and the lens are placed in it); only its glass body is inset, top and bottom, by --squash.
+    that is a real change of height, not a scale: a scale would blank a native backdrop and flatten the round ends.
+    the glass's rim map is stretched to the new height so the bend stays on the rim. */
+function paintSquash(bar: HTMLElement | null | undefined, memo: Memo, tug: number) {
+  if (!bar) return
+  const inset = (BAR_H * TUG_SQUASH * clamp01(Math.abs(tug) / TUG_MAX)) / 2   // px off the top, and off the bottom
+  const key = inset.toFixed(2)
+  if (key === memo.squash) return
+  memo.squash = key
+  bar.style.setProperty('--squash', `${key}px`)
+  document.getElementById('lg-bar')?.querySelectorAll('[data-map=rim]').forEach(n => n.setAttribute('height', (BAR_H - Number(key) * 2).toFixed(2)))
 }
 
 /** native: a backdrop cannot be scaled, so the filter does the shrinking. it displaces the backdrop by a

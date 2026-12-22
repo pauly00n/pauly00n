@@ -13,7 +13,6 @@
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   /* ios: a long press on a link would open its preview and menu. the bar uses long press for the lens. */
   -webkit-touch-callout: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35);
   /* the header centres the bar's box. a left margin of twice a distance moves the box right by that distance. */
   margin-left: calc(var(--shift, 0px) * 2);
 }
@@ -41,6 +40,16 @@
   background: linear-gradient(rgba(255, 255, 255, .07), rgba(255, 255, 255, .07)), rgba(10, 10, 10, .42);
   box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 14px -5px rgba(255, 255, 255, .2);
 }
+
+/* the bar's body. --squash (paint.ts) makes it a little less tall while the bar is tugged; the bar's box, with the
+   tabs and the lens in it, does not change. the bar's shadow is on the body, not the box, so it follows the squash. */
+.bar > .refract, .bar > .sheen { top: var(--squash, 0px); bottom: var(--squash, 0px); }
+.bar > .sheen {
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 14px -5px rgba(255, 255, 255, .2),
+    0 8px 24px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .35);
+}
+/* clone mode: the page copy is placed from the bar's box, so it is moved back up by what the body moved down */
+.bar > .refract > .mirror { top: calc(-1 * var(--squash, 0px)); }
 
 /* the back button: a circle of the bar's glass, in the bar's row, with its left edge on the left edge of the
    page's text column (--col wide and centred; app/globals.css). */

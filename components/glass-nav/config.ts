@@ -49,7 +49,10 @@ export const TUG_SPRING: Spring = [520, 34]             // the whole bar being p
 export const STRETCH_PER_SPEED = 1 / 2400               // stretch gained per px/s of lens speed
 export const STRETCH_MAX = 0.26
 export const TUG = 0.045                                // pull past the bar's edge and the bar follows by this share
-export const TUG_MAX = 5                                // and never by more than this many px
+export const TUG_MAX = 3                                // and never by more than this many px
+// a tugged bar also gets thinner, like the lens does when it moves: at the full tug it is this share less tall.
+// the squash follows the tug's spring, so it gives and bounces back with it. 0 is off.
+export const TUG_SQUASH = 0.02
 // touch only: a finger that lifts sooner than this, without moving further than that, is a tap
 export const HOLD_MS = 140
 export const HOLD_MOVE = 6
