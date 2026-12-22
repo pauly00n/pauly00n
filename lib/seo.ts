@@ -6,7 +6,7 @@ import { site } from './site'
 const url = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://paulyoon.xyz').replace(/\/$/, '')
 const preview = { url: `${url}/og-dark.png`, width: 1200, height: 630, alt: site.name }
 
-export const viewport: Viewport = { themeColor: '#0a0a0a', colorScheme: 'dark' }
+export const viewport: Viewport = { themeColor: '#0e0e0e', colorScheme: 'dark' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),

@@ -1,7 +1,8 @@
 /* the page itself: dark, one relaxed column. pages scroll under the glass bar (components/glass-nav). */
 
 .site {
-  --bg: #0e0e0e; --ink: #ededed; --sec: #8b8b8b; --ul: #3a3a3a;
+  /* --bg comes from app/globals.css */
+  --ink: #ededed; --sec: #8b8b8b; --ul: #3a3a3a;
   color: var(--ink);
   background: var(--bg);
   font-family: var(--font-active), system-ui, -apple-system, "Segoe UI", sans-serif;

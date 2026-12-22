@@ -26,7 +26,7 @@
 /* will-change gives the filtered element its own compositing layer. safari places an svg filter's region at the
    origin of the layer it paints into, so without this the region lands at the corner of the full-width fixed header
    and the glass, which sits in the middle of it, comes out empty. */
-.refract { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #0a0a0a; will-change: transform; }
+.refract { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--bg); will-change: transform; }
 /* native mode: the element shows the real backdrop through the filter, so it has no fill and no layer of its own */
 .native { background: transparent !important; will-change: auto !important; }
 .mirror { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -102,7 +102,7 @@
   position: absolute; z-index: 2; left: 0; top: 0; border-radius: 999px; pointer-events: none; will-change: transform;
   box-shadow: 0 calc(var(--lift) * 6px) calc(var(--lift) * 18px) rgba(0, 0, 0, calc(var(--lift) * .45)), 0 0 0 .5px rgba(0, 0, 0, calc(var(--lift) * .55));
 }
-.lensRefract { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; opacity: 0; background: #0a0a0a; will-change: transform; }
+.lensRefract { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; opacity: 0; background: var(--bg); will-change: transform; }
 .space { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 /* inside the lens the page is softened and dimmed less than under the bar: clearer glass, labels still on top */
 /* clone mode: the page as the lens sees it. it is blurred as much as the bar blurs it, because the lens looks
