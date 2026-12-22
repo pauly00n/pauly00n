@@ -1,5 +1,3 @@
-# paul yoon
-
 studying computer science + mathematics & music **@ stanford**, '27 | currently an enginner **@ numenor ai** | prev. sde intern **@ AWS**, researcher **@ stanford aimi**, swe intern **@ sundial**.
 
 full stack engineer and researcher. on the side, i like to go bouldering and play the french horn
